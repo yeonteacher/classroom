@@ -395,7 +395,7 @@ h1{font-size:23px;line-height:1.36;font-weight:700;letter-spacing:-.035em}
 .tab,.side-link{position:relative}
 .nbadge{position:absolute;min-width:16px;height:16px;padding:0 4px;border-radius:999px;background:#DC2626;color:#fff;font-size:10px;font-weight:700;display:grid;place-items:center;line-height:1;letter-spacing:0}
 .nbadge[hidden]{display:none}
-.tab .nbadge{top:2px;right:calc(50% - 27px)}
+.tab .nbadge{top:2px;right:calc(50% - 31px)}
 .side-link .nbadge{right:12px;top:50%;transform:translateY(-50%)}
 .login-btn{display:inline-flex;align-items:center;gap:6px;height:34px;padding:0 12px;border-radius:9px;border:1px solid var(--line-strong);background:#fff;font-size:12.4px;font-weight:650;color:var(--ink-2);white-space:nowrap}
 .login-btn:hover{background:var(--surface)}
@@ -452,10 +452,15 @@ h1{font-size:23px;line-height:1.36;font-weight:700;letter-spacing:-.035em}
 
 /* ───────── bottom tabbar (4 tabs) ───────── */
 .tabbar{position:fixed;left:0;right:0;bottom:0;z-index:40;display:grid;grid-template-columns:repeat(4,1fr);background:rgba(255,255,255,.97);backdrop-filter:saturate(180%) blur(14px);border-top:1px solid var(--line);padding:7px 8px calc(env(safe-area-inset-bottom) + 7px)}
-.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border-radius:10px;color:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:-.02em;text-align:center}
-.tab svg{width:21px;height:21px}
+.tab{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 0 4px;border-radius:10px;color:var(--muted);font-size:10.5px;font-weight:600;letter-spacing:-.02em;text-align:center;isolation:isolate}
+.tab::before{content:"";position:absolute;z-index:-1;top:1px;left:50%;width:56px;height:31px;border-radius:10px;background:transparent;transform:translateX(-50%);transition:background .16s ease}
+.tab svg{width:21px;height:21px;color:var(--muted-2)}
 .tab:hover{color:var(--ink-2)}
-.tab.on{color:var(--blue)}
+.tab:hover svg{color:var(--muted)}
+.tab.on{color:var(--blue);font-weight:700}
+.tab.on svg{color:var(--blue)}
+.tab.on::before{background:var(--blue-soft)}
+.tab:active{opacity:.7}
 
 /* ───────── overlay / sheet ───────── */
 .overlay{position:fixed;inset:0;z-index:60;background:rgba(17,24,39,.38);opacity:0;visibility:hidden;transition:opacity .2s ease,visibility .2s;-webkit-backdrop-filter:blur(2px);backdrop-filter:blur(2px)}
@@ -2541,6 +2546,7 @@ window.CONFIG = {
     $$("[data-tab]").forEach(function (t) {
       var on = t.dataset.tab === active;
       if (t.classList.contains("tab")) {
+        t.classList.toggle("on", on);
         t.setAttribute("aria-selected", on ? "true" : "false");
         if (on) { t.setAttribute("aria-current", "page"); } else { t.removeAttribute("aria-current"); }
       }
