@@ -115,13 +115,13 @@ window.PUSH = (function () {
   function enable(sb) {
     if (S.busy) return Promise.resolve(false);
     S.busy = true; S.err = ""; paint();
-    return new Promise(function (resolve) {
+    return Promise.resolve().then(function () {
       if (!S.supported) throw new Error("이 브라우저에서는 알림을 지원하지 않아요.");
       if (S.ios && !S.standalone) {
         throw new Error("아이폰은 사파리 공유 → '홈 화면에 추가' 후 홈 화면 아이콘으로 열어야 알림을 받을 수 있어요.");
       }
       return register();
-    }).then(function (reg) {
+    }).then(function () {
       if (window.Notification.permission === "granted") return null;
       return Notification.requestPermission();
     }).then(function (perm) {
