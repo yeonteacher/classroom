@@ -869,6 +869,23 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
 .chip-sm{display:inline-flex;align-items:center;height:28px;padding:0 10px;border-radius:999px;border:1px solid var(--line);background:#fff;font-size:11.4px;font-weight:600;color:var(--muted)}
 .chip-sm.on{background:var(--blue-soft);border-color:var(--blue-line);color:var(--blue-deep)}
 
+/* ───────── 웹 푸시(알림) 카드 ───────── */
+.push-card{display:flex;align-items:center;gap:10px;margin-top:14px;padding:12px 13px;background:var(--surface);border:1px solid var(--line);border-radius:var(--r-md)}
+.push-card[hidden]{display:none}
+.push-card.on{background:var(--blue-soft);border-color:var(--blue-line)}
+.push-card .push-ic{width:30px;height:30px;flex:none;display:grid;place-items:center;background:#fff;border:1px solid var(--line);border-radius:9px;font-size:14px;line-height:1}
+.push-card.on .push-ic{background:#fff;border-color:var(--blue-line)}
+.push-card .push-txt{display:flex;flex-direction:column;gap:1px;min-width:0;flex:1}
+.push-card .push-txt b{font-size:12.8px;font-weight:650;letter-spacing:-.02em}
+.push-card .push-txt span{font-size:11.4px;color:var(--muted);line-height:1.5}
+.push-card .push-txt .push-err{color:var(--red)}
+.push-card .btn{flex:none;white-space:nowrap}
+.push-result{margin-top:10px;font-size:12.4px;line-height:1.6;padding:10px 12px;border-radius:var(--r-sm);background:var(--surface);border:1px solid var(--line);color:var(--ink-2)}
+.push-result[hidden]{display:none}
+.push-result.on{background:var(--green-soft);border-color:#A7F3D0;color:var(--green)}
+.push-result.err{background:var(--red-soft);border-color:#FECACA;color:var(--red)}
+.ad-kpis.push-kpis{margin-top:0}
+
 </style>
 </head>
 <body>
@@ -955,6 +972,14 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
         <svg width="18" height="18" viewBox="0 0 48 48" aria-hidden="true"><path fill="#EA4335" d="M24 9.5c3.5 0 6.6 1.2 9 3.5l6.7-6.7C35.6 2.4 30.2 0 24 0 14.6 0 6.5 5.4 2.6 13.2l7.8 6.1C12.3 13.2 17.6 9.5 24 9.5z"/><path fill="#4285F4" d="M46.1 24.5c0-1.6-.1-2.8-.4-4.1H24v8.4h12.5c-.3 2.1-1.6 5.2-4.6 7.3l7.6 5.9c4.4-4.1 6.6-10.1 6.6-17.5z"/><path fill="#FBBC05" d="M10.4 28.7c-.5-1.4-.8-2.9-.8-4.7s.3-3.3.8-4.7l-7.8-6.1C1 16.4 0 20.1 0 24s1 7.6 2.6 10.8l7.8-6.1z"/><path fill="#34A853" d="M24 48c6.2 0 11.5-2 15.5-5.5l-7.6-5.9c-2.1 1.5-4.9 2.5-7.9 2.5-6.4 0-11.7-3.7-13.6-9.3l-7.8 6.1C6.5 42.6 14.6 48 24 48z"/></svg>
         Google로 로그인
       </button>
+    </div>
+    <div class="push-card" data-pushcard="guest" hidden>
+      <span class="push-ic" aria-hidden="true">🔔</span>
+      <div class="push-txt">
+        <b data-push-title>수업 알림</b>
+        <span data-push-sub>확인 중…</span>
+        <span class="push-err" data-push-err hidden></span>
+      </div>
     </div>
     <p class="gate-hint"><b>학생·학부모 모두</b> 구글 로그인으로 수강신청·교재·N제·1:1 상담을 이용할 수 있어요.<br>수강 등록 때 안내한 <b>구글 이메일</b>로 로그인해 주세요.</p>
     <div class="gate-foot">
@@ -1443,6 +1468,7 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
           <button type="button" data-adtab="faqs" aria-pressed="false">FAQ 관리</button>
           <button type="button" data-adtab="inquiries" aria-pressed="false">1:1 상담</button>
           <button type="button" data-adtab="catalog" aria-pressed="false">수강·교재 상품</button>
+          <button type="button" data-adtab="push" aria-pressed="false">알림 발송</button>
         </nav>
       </div>
       <main class="ad-content" id="adBody"></main>
@@ -1628,8 +1654,15 @@ window.CONFIG = {
   SUPABASE_ANON_KEY: "sb_publishable_t5A25K_RHHt8JRzAjL2w-Q_s-OgE_-0",  // publishable key (공개되어도 되는 키)
   ADMIN_EMAIL: "yeonteacher.zig@gmail.com",   // 선생님 구글 계정
   /* ───────────────────────────────────────────────────────────── */
-  HOMEPAGE: "https://yeonteacher.kr"
+  HOMEPAGE: "https://yeonteacher.kr",
+  /* 웹 푸시(PWA 알림) — 공개키는 공개되어도 되는 값, 개인키는 Supabase Edge Function Secret 에만 있음 */
+  VAPID_PUBLIC_KEY: "BJ-1hhLQF7CrQN1C5JpmbOVBgYGrdqyHFkbMIPGWaLsaHRhR8x_LO02ePfmasLvInHpawTXMbzSCW9Tqza1J5sc",
+  PUSH_FN: "send-push"
 };
+</script>
+<script src="/push.js?v=1"></script>
+<script>
+window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch (e) { /* noop */ } };
 </script>
 <script>
 (function () {
@@ -2724,6 +2757,7 @@ window.CONFIG = {
       sb = window.supabase.createClient(CONFIG.SUPABASE_URL, CONFIG.SUPABASE_ANON_KEY, {
         auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true }
       });
+      window.__SB = sb;
       sb.auth.onAuthStateChange(function (evt, s) {
         if (evt === "SIGNED_OUT") { if (!GUEST) startGuest(); }
       });
@@ -3602,6 +3636,7 @@ window.CONFIG = {
     if (!body) return;
     body.innerHTML = accountHTML(false);
     window.__engine.openSheet("sheetAccount");
+    if (window.PUSH) window.PUSH.refresh();
   }
   function accountHTML(edit) {
     var p = profile || {};
@@ -3620,6 +3655,7 @@ window.CONFIG = {
         '<button class="btn btn-ghost" type="button" id="pfCancel">취소</button></div></form>';
     }
     return '<div class="acct-head"><div class="acct-av">' + esc(av) + '</div><div><b>' + esc(name) + '</b><span>수강생 · ' + esc(email) + '</span></div></div>' +
+      pushCardHTML("acct") +
       (isAdmin ? '<button class="btn btn-ghost" type="button" id="pfAdmin" style="width:100%;margin-top:16px;justify-content:center;gap:6px"><svg width="15" height="15" aria-hidden="true"><use href="#i-shield"/></svg>관리자 화면으로 돌아가기</button>' : '') +
       '<div class="kv" style="margin-top:16px">' +
       kv("이름", name) + kv("구글 이메일", email) +
@@ -3653,6 +3689,7 @@ window.CONFIG = {
         if (r.error) { err.hidden = false; err.textContent = "저장하지 못했어요: " + r.error.message; return; }
         profile.school = school; profile.grade = grade; profile.phone = phone; profile.parent_phone = parent;
         $("#acctBody").innerHTML = accountHTML(false);
+        if (window.PUSH) window.PUSH.refresh();
         window.__engine.toast("정보를 저장했어요.");
       });
   }
@@ -4335,13 +4372,15 @@ window.CONFIG = {
       sb.from("faqs").select("*").order("sort_order"),
       sb.from("catalog_items").select("*").order("sort_order"),
       sb.from("book_entitlements").select("*"),
-      sb.from("dm_messages").select("*").order("created_at", { ascending: true }).limit(1000)
+      sb.from("dm_messages").select("*").order("created_at", { ascending: true }).limit(1000),
+      sb.from("push_subscriptions").select("*").order("created_at")
     ]).then(function (r) {
       AD.students = rows(r[0]).filter(function (p) { return p.role === "student"; });
       AD.classes = rows(r[1]); AD.enrolls = rows(r[2]); AD.lessons = rows(r[3]);
       AD.materials = rows(r[4]); AD.quizzes = rows(r[5]); AD.attempts = rows(r[6]);
       AD.homeworks = rows(r[7]); AD.submissions = rows(r[8]); AD.faqs = rows(r[9]);
       AD.catalog = rows(r[10]); AD.books = rows(r[11]); AD.messages = rows(r[12]);
+      AD.pushSubs = rows(r[13]);
       r.forEach(function (x) { if (x && x.error) console.warn(x.error); });
     });
   }
@@ -4353,8 +4392,9 @@ window.CONFIG = {
     adLoad().then(function () {
       var fn = { students: adStudents, classes: adClasses, lessons: adLessons, materials: adMaterials,
                  quizzes: adQuizzes, homework: adHomework, faqs: adFaqs, catalog: adCatalog,
-                 inquiries: adInquiries }[AD.tab] || adStudents;
+                 inquiries: adInquiries, push: adPush }[AD.tab] || adStudents;
       body.innerHTML = fn();
+      if (AD.tab === "push" && window.PUSH) window.PUSH.refresh();
       if (AD.tab === "inquiries") {
         var db = document.getElementById("adDmBody");
         if (db) { db.scrollTop = db.scrollHeight; dmLoadMedia(db); }
@@ -4907,6 +4947,57 @@ window.CONFIG = {
     var tb = $("#topAdminBtn"); if (tb) tb.hidden = true;
   }
 
+  /* ── 공통 · 웹 푸시 카드 마크업 (상태는 push.js 가 채운다) ── */
+  function pushCardHTML(ctx) {
+    return '<div class="push-card" data-pushcard="' + ctx + '">' +
+      '<span class="push-ic" aria-hidden="true">🔔</span>' +
+      '<div class="push-txt"><b data-push-title>수업 알림</b><span data-push-sub>확인 중…</span>' +
+      '<span class="push-err" data-push-err hidden></span></div>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-push-act="enable" hidden>알림 켜기</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-push-act="disable" hidden>끄기</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-push-act="test" hidden>테스트</button>' +
+      '</div>';
+  }
+
+  /* ── 5-9. 알림 발송 ── */
+  function adPush() {
+    var subs = AD.pushSubs || [];
+    var byUser = {};
+    subs.forEach(function (s) { var k = (s.email || "").toLowerCase(); byUser[k] = (byUser[k] || 0) + 1; });
+    var people = Object.keys(byUser);
+    var rowsHtml = subs.map(function (s) {
+      var p = AD.students.filter(function (x) { return (x.email || "").toLowerCase() === (s.email || "").toLowerCase(); })[0];
+      var label = p ? (p.name || p.email) : (s.email || "이름 없음");
+      return '<tr><td><b style="font-weight:600">' + esc(label) + '</b><div class="em">' + esc(s.email || "") + '</div></td>' +
+        '<td class="nowrap">' + esc(s.platform || "—") + '</td>' +
+        '<td class="nowrap">' + esc(String(s.created_at || "").slice(0, 10)) + '</td></tr>';
+    }).join("");
+    return '<div class="ad-head"><div><h1>🔔 알림 발송</h1><p>홈 화면 아이콘으로 받는 푸시 알림을 보냅니다. 수업 시작·숙제 안내를 짧게 보내기 좋아요.</p></div></div>' +
+      '<div class="ad-kpis push-kpis">' +
+        kpi("알림 켠 기기", subs.length, "대") +
+        kpi("알림 받는 사람", people.length, "명") +
+      '</div>' +
+      pushCardHTML("admin") +
+      '<div style="height:14px"></div>' +
+      '<div class="ad-sec"><div class="ad-sec-head"><h2>📢 푸시 알림 보내기</h2><span class="sm-hint">구독 기기 ' + subs.length + '대 · ' + people.length + '명</span></div><div class="ad-sec-body">' +
+      '<form id="adPushForm">' +
+      '<div class="form-row two">' +
+      '<label class="field"><span class="k">제목</span><input type="text" id="apTitle" maxlength="80" placeholder="연티 클래스룸" value="연티 클래스룸"></label>' +
+      '<label class="field"><span class="k">대상</span><select id="apTarget"><option value="me">나에게만 (테스트)</option><option value="all">전체 구독자</option></select></label>' +
+      '</div>' +
+      '<label class="field"><span class="k">내용</span><textarea id="apBody" rows="3" maxlength="300" placeholder="예) 오늘 14:00 선행반 수업 10분 전이에요. 판서노트 챙겨 주세요."></textarea>' +
+      '<span class="hint">제목 80자 · 내용 300자까지. 알림을 누르면 클래스룸이 열립니다.</span></label>' +
+      '<div class="form-actions"><button class="btn btn-primary btn-sm" type="submit" id="apSend">알림 보내기</button>' +
+      '<span class="chip-sm">' + (subs.length ? "구독 기기 " + subs.length + "대" : "구독 기기 없음") + '</span></div>' +
+      '<div class="push-result" id="apResult" hidden></div>' +
+      '</form></div></div>' +
+      '<div class="ad-sec"><div class="ad-sec-head"><h2>알림 켠 기기</h2><span class="sm-hint">' + subs.length + '대</span></div>' +
+      (subs.length
+        ? '<div class="tbl-wrap"><table class="ad-table"><thead><tr><th>사용자</th><th>기기</th><th>등록일</th></tr></thead><tbody>' + rowsHtml + '</tbody></table></div>'
+        : '<div class="ad-sec-body"><div class="ad-empty">아직 알림을 켠 기기가 없어요. 위 카드에서 <b>알림 켜기</b>를 누르면 이 기기가 목록에 추가됩니다.</div></div>') +
+      '</div>';
+  }
+
   function adSave(table, payload, id, okMsg) {
     if (MODE === "preview") { flash("미리보기 모드 — 저장되지 않아요."); return Promise.resolve(false); }
     var req = id ? sb.from(table).update(payload).eq("id", id) : sb.from(table).insert(payload);
@@ -5052,6 +5143,41 @@ window.CONFIG = {
   function adForms(e) {
     var f = e.target;
     if (!f) return;
+    if (f.id === "adPushForm") {
+      e.preventDefault();
+      var pTitle = ($("#apTitle") && $("#apTitle").value || "").trim() || "연티 클래스룸";
+      var pBody = ($("#apBody") && $("#apBody").value || "").trim();
+      var pTarget = ($("#apTarget") && $("#apTarget").value) || "me";
+      var pRes = $("#apResult"), pBtn = $("#apSend");
+      if (!pBody) { flash("보낼 내용을 입력해 주세요."); return; }
+      if (MODE === "preview") { flash("미리보기 모드 — 발송되지 않아요."); return; }
+      if (pBtn && pBtn.disabled) return;
+      if (pBtn) { pBtn.disabled = true; pBtn.textContent = "보내는 중…"; }
+      if (pRes) { pRes.hidden = false; pRes.className = "push-result"; pRes.textContent = "보내는 중…"; }
+      sb.functions.invoke(CONFIG.PUSH_FN || "send-push", {
+        body: { title: pTitle, body: pBody, target: pTarget, url: location.origin + "/" }
+      }).then(function (r) {
+        if (pBtn) { pBtn.disabled = false; pBtn.textContent = "알림 보내기"; }
+        var d = r && r.data;
+        if (r && r.error) {
+          if (pRes) { pRes.className = "push-result err"; pRes.textContent = "보내지 못했어요: " + (r.error.message || "함수 호출 실패"); }
+          return;
+        }
+        if (!d || !d.ok) {
+          if (pRes) { pRes.className = "push-result err"; pRes.textContent = (d && d.error) || "보내지 못했어요."; }
+          return;
+        }
+        var msg = d.total === 0
+          ? (d.message || "알림을 켠 기기가 없어요.")
+          : ("발송 성공 " + d.sent + "대" + (d.removed ? " · 만료 구독 " + d.removed + "대 정리" : "") + (d.failed ? " · 실패 " + d.failed + "대" : ""));
+        if (pRes) { pRes.className = "push-result " + (d.failed && !d.sent ? "err" : "on"); pRes.textContent = msg; }
+        flash(d.sent ? "푸시 알림을 보냈어요." : "발송 결과를 확인해 주세요.");
+      }).catch(function (err) {
+        if (pBtn) { pBtn.disabled = false; pBtn.textContent = "알림 보내기"; }
+        if (pRes) { pRes.className = "push-result err"; pRes.textContent = "보내지 못했어요: " + (err && err.message ? err.message : err); }
+      });
+      return;
+    }
     if (f.dataset && f.dataset.dm) {
       e.preventDefault();
       var dta = f.querySelector("[name='dmBody']");
