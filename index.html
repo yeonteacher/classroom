@@ -3225,10 +3225,11 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     var dot = $("#bellDot"), area = $("#notiBody");
     if (dot) dot.hidden = !NOTI.length;
     if (area) {
-      area.innerHTML = NOTI.length ? NOTI.map(function (n) {
+      area.innerHTML = pushCardHTML("acct") + (NOTI.length ? NOTI.map(function (n) {
         return '<div class="noti-item"><div class="n-ico"><svg width="15" height="15"><use href="#' + n.ico + '"/></svg></div>' +
           '<div><h4>' + esc(n.t) + '</h4><p>' + esc(n.s) + '</p></div></div>';
-      }).join("") : '<div class="empty" style="padding:26px 20px"><p>새 알림이 없어요.</p></div>';
+      }).join("") : '<div class="empty" style="padding:26px 20px"><p>새 알림이 없어요.</p></div>');
+      if (window.PUSH) window.PUSH.refresh();
     }
   }
 
