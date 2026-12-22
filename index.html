@@ -900,6 +900,16 @@ body.is-guest .lbl-enr,body.is-nonenrolled .lbl-enr{display:none}
 body:not(.is-guest):not(.is-nonenrolled) .tab.nav-enr{display:flex}
 body:not(.is-guest):not(.is-nonenrolled) .side-link.nav-enr{display:flex}
 body:not(.is-guest):not(.is-nonenrolled) .tab.nav-guest{display:none}
+.quest-card{display:flex;align-items:center;gap:13px;width:100%;padding:15px 16px;border-radius:var(--r-lg,16px);background:#14213D;color:#fff;text-align:left;box-shadow:0 6px 18px rgba(20,33,61,.18)}
+.quest-card .qc-ico{flex:none;width:42px;height:42px;border-radius:12px;display:grid;place-items:center;background:#FF7A59;color:#fff;font-weight:800;font-size:19px}
+.quest-card .qc-body{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.quest-card .qc-body b{font-size:15.5px;font-weight:700;letter-spacing:-.02em}
+.quest-card .qc-body span{font-size:13.5px;color:rgba(255,255,255,.78)}
+.quest-card .qc-go{flex:none;height:38px;padding:0 14px;border-radius:10px;display:inline-flex;align-items:center;background:#fff;color:#14213D;font-size:13.5px;font-weight:700}
+.quest-card.done .qc-ico{background:#2BB58C}
+#questLayer{position:fixed;inset:0;z-index:300;background:#FBF7EF}
+#questLayer[hidden]{display:none}
+#questLayer iframe{width:100%;height:100%;border:0;display:block}
 .inapp-bar{position:sticky;top:0;z-index:90;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;background:#FFFBEB;border-bottom:1px solid #FDE68A;color:#78350F;font-size:13.5px;line-height:1.55}
 .inapp-bar[hidden]{display:none}
 .inapp-bar p{flex:1 1 220px;margin:0}
@@ -1090,6 +1100,7 @@ body:not(.is-guest):not(.is-nonenrolled) .tab.nav-guest{display:none}
   </div>
 </section>
 
+<div id="questLayer" hidden><iframe id="questFrame" title="데일리 퀘스트" src="about:blank"></iframe></div>
 <div id="screenStudent" class="screen">
 <div class="app">
   <!-- ── sidebar (desktop) ── -->
@@ -1169,6 +1180,14 @@ body:not(.is-guest):not(.is-nonenrolled) .tab.nav-guest{display:none}
           <span class="eyebrow"><svg width="13" height="13"><use href="#i-home"/></svg> 내 강의실</span>
           <h1 id="v0">안녕하세요, <strong class="greet-name" id="greetName">—</strong> 수강생<span class="honorific">님</span></h1>
           <p class="sub" id="homeLead">이번 주 수업과 숙제를 한곳에 모았어요. 카드를 누르면 클래스로 들어가요.</p>
+        </div>
+
+        <div class="section" id="secQuest" hidden style="margin-top:0;margin-bottom:22px">
+          <button class="quest-card" type="button" id="questOpen">
+            <span class="qc-ico" aria-hidden="true">Q</span>
+            <span class="qc-body"><b id="questTitle">오늘의 퀘스트</b><span id="questSub">하루 한 판 · 3~5분</span></span>
+            <span class="qc-go" id="questGo">시작하기</span>
+          </button>
         </div>
 
         <div class="section" style="margin-top:0">
@@ -3208,6 +3227,49 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     return out;
   }
 
+  /* ── 데일리 퀘스트: 홈 카드 + 전체 화면으로 열기 ── */
+  function questUid() { return (session && session.user && session.user.id) || "local"; }
+  function questPaint(sm) {
+    var card = $("#questOpen"); if (!card) return;
+    var t = todayStr(), d = function (n) { var x = new Date(t + "T00:00:00"); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + ("0" + (x.getMonth() + 1)).slice(-2) + "-" + ("0" + x.getDate()).slice(-2); };
+    var last = (sm && sm.last_done) || "";
+    var done = last === t;
+    var streak = (last === t || last === d(-1) || last === d(-2)) ? ((sm && sm.streak) || 0) : 0;
+    card.classList.toggle("done", done);
+    $("#questTitle").textContent = done ? "오늘 퀘스트 완료" : "오늘의 퀘스트";
+    $("#questSub").textContent = (done ? "한 판 더 풀면 XP가 쌓여요" : "하루 한 판 · 3~5분") + (streak ? " · 연속 " + streak + "일" : "");
+    $("#questGo").textContent = done ? "한 판 더" : "시작하기";
+  }
+  function refreshQuestCard() {
+    var sm = null;
+    try { sm = JSON.parse(localStorage.getItem("yt_quest_sum_" + questUid()) || "null"); } catch (e) {}
+    questPaint(sm);
+    if (sm || MODE === "preview" || !sb || !session) return;
+    // 이 기기에 기록이 없으면 서버 기록으로 표시(다른 기기에서 푼 경우)
+    sb.from("quest_state").select("streak,last_done").eq("student_id", session.user.id).maybeSingle()
+      .then(function (r) { if (r && r.data) questPaint(r.data); });
+  }
+  function openQuest() {
+    var layer = $("#questLayer"), fr = $("#questFrame"); if (!layer || !fr) return;
+    fr.src = "/quest.html?v=1";
+    layer.hidden = false;
+    document.body.style.overflow = "hidden";
+  }
+  function closeQuest() {
+    var layer = $("#questLayer"), fr = $("#questFrame"); if (!layer) return;
+    layer.hidden = true;
+    if (fr) fr.src = "about:blank";
+    document.body.style.overflow = "";
+    refreshQuestCard();
+  }
+  window.addEventListener("message", function (e) {
+    if (e.origin !== location.origin) return;
+    if (e.data && e.data.type === "quest-close") closeQuest();
+  });
+  document.addEventListener("click", function (e) {
+    if (e.target.closest && e.target.closest("#questOpen")) openQuest();
+  });
+
   /* 출석: 수업 당일 ‘구글 밋으로 입장하기’를 누른 첫 시각을 남긴다. 실패해도 입장은 막지 않는다. */
   function recordAttendance(classId, lessonId) {
     if (MODE === "preview" || !sb || !session || isAdmin || !lessonId) return;
@@ -3267,6 +3329,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     var noClassBox = $("#homeHero");
     if (noClassBox) noClassBox.hidden = false;
     $("#secHomework").hidden = nonEnrolled;
+    var sq = $("#secQuest"); if (sq) { sq.hidden = nonEnrolled || guest; if (!sq.hidden) refreshQuestCard(); }
     $("#secNextTerm").hidden = nonEnrolled;
     if (nonEnrolled) renderNoClass();
 

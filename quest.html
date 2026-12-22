@@ -1,0 +1,2205 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>성직 데일리 퀘스트</title>
+<meta name="robots" content="noindex, nofollow">
+<style>
+/* ============================================================
+   성직 데일리 퀘스트 · UNIT 1 근로관계법
+   팔레트: Deep Navy / Warm Ivory / Coral Orange / Mint Green
+   ============================================================ */
+:root{
+  --bg:#FAF6EE;
+  --surface:#FFFFFF;
+  --surface-2:#F1EADF;
+  --ink:#162B4D;
+  --ink-2:#67718A;
+  --line:rgba(22,43,77,.13);
+  --line-strong:rgba(22,43,77,.30);
+  --hero:#162B4D;
+  --on-hero:#FAF6EE;
+  --navy:#162B4D;
+  --brand-bg:#162B4D;
+  --brand-ink:#FAF6EE;
+  --coral:#E85D2A;
+  --coral-ink:#C0461B;
+  --coral-dark:#BF4A1B;
+  --coral-tint:#FCE9DF;
+  --mint:#1F9D6B;
+  --mint-ink:#15754F;
+  --mint-tint:#E2F3EC;
+  --sel-bg:rgba(22,43,77,.055);
+  --dot:rgba(22,43,77,.055);
+  --shadow:0 3px 0 var(--line);
+}
+@media (prefers-color-scheme: dark){
+  :root{
+    --bg:#0B1422;
+    --surface:#16223B;
+    --surface-2:#1C2A46;
+    --ink:#F2EEE4;
+    --ink-2:#9AA6BF;
+    --line:rgba(242,238,228,.15);
+    --line-strong:rgba(242,238,228,.32);
+    --hero:#1B2E53;
+    --on-hero:#F6F1E6;
+    --navy:#CBD8EE;
+    --brand-bg:#22375F;
+    --brand-ink:#F6F1E6;
+    --coral:#FF7A45;
+    --coral-ink:#FFA281;
+    --coral-dark:#B85526;
+    --coral-tint:#3A1E12;
+    --mint:#37C08A;
+    --mint-ink:#8FE3BF;
+    --mint-tint:#0F3327;
+    --sel-bg:rgba(203,216,238,.08);
+    --dot:rgba(242,238,228,.05);
+  }
+}
+
+*,*::before,*::after{box-sizing:border-box}
+[hidden]{display:none !important}
+
+html{-webkit-text-size-adjust:100%}
+body{
+  margin:0;
+  background-color:var(--bg);
+  background-image:radial-gradient(circle at 1px 1px, var(--dot) 1px, transparent 0);
+  background-size:22px 22px;
+  color:var(--ink);
+  font-family:Pretendard,-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic","Segoe UI",sans-serif;
+  font-size:16px;
+  line-height:1.5;
+  -webkit-font-smoothing:antialiased;
+  overflow-x:hidden;
+}
+button{font:inherit;color:inherit}
+.mono{font-family:"JetBrains Mono",ui-monospace,SFMono-Regular,Menlo,monospace;font-variant-numeric:tabular-nums;letter-spacing:-.01em}
+.display{font-family:Jua,Pretendard,sans-serif;font-weight:400}
+
+#app{
+  max-width:560px;
+  margin:0 auto;
+  padding:0 18px calc(30px + env(safe-area-inset-bottom));
+}
+
+/* ---------- 상단 바 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:16px 0 14px}
+.brand{display:flex;align-items:center;gap:10px;min-width:0}
+.brand-mark{
+  position:relative;flex:0 0 auto;width:38px;height:38px;border-radius:11px;
+  background:var(--brand-bg);color:var(--brand-ink);
+  display:grid;place-items:center;font-family:Jua,Pretendard,sans-serif;font-size:.95rem;
+  letter-spacing:-.02em;
+}
+.brand-mark::after{
+  content:"";position:absolute;right:-3px;top:-3px;width:9px;height:9px;border-radius:50%;
+  background:var(--coral);border:2px solid var(--bg);
+}
+.brand-text{min-width:0}
+.brand-title{display:block;font-family:Jua,Pretendard,sans-serif;font-size:1rem;line-height:1.2;letter-spacing:-.01em;white-space:nowrap}
+.brand-sub{display:block;font-size:.75rem;letter-spacing:.1em;color:var(--ink-2);text-transform:uppercase;margin-top:2px}
+.streak{
+  flex:0 0 auto;display:flex;align-items:center;gap:6px;
+  padding:6px 10px 6px 8px;border-radius:999px;
+  border:1.5px solid var(--line);background:var(--surface);
+}
+.streak .flame{width:17px;height:17px;display:block;color:var(--coral)}
+.streak-n{font-size:.95rem;font-weight:700;line-height:1}
+.streak-n small{font-size:.75rem;font-weight:500;color:var(--ink-2);margin-left:2px}
+.topbar-right{flex:0 0 auto;display:flex;align-items:center;gap:6px}
+.icon-btn{
+  flex:0 0 auto;width:34px;height:34px;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--surface);color:var(--ink-2);
+  display:grid;place-items:center;cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.icon-btn svg{width:19px;height:19px;display:block}
+.icon-btn[hidden]{display:none}
+.frz-note{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);opacity:.8}
+.stamp-dot.frz{border-style:dashed}
+.icon-btn .slash{display:none}
+.icon-btn.off .waves{display:none}
+.icon-btn.off .slash{display:inline}
+.icon-btn:active{background:var(--sel-bg)}
+.btn-test{
+  flex:0 0 auto;display:inline-flex;align-items:center;gap:4px;
+  padding:6px 9px 7px;border-radius:999px;
+  border:1px dashed var(--line-strong);background:transparent;
+  font-size:.75rem;letter-spacing:.02em;color:var(--ink-2);line-height:1;
+  cursor:pointer;-webkit-tap-highlight-color:transparent;
+}
+.btn-test:active{background:var(--sel-bg)}
+.btn-test .dot{width:5px;height:5px;border-radius:50%;background:var(--coral);opacity:.7}
+
+/* ---------- 오늘의 퀘스트 티켓 ---------- */
+.ticket{
+  position:relative;
+  border-radius:22px;
+  background:var(--hero);
+  color:var(--on-hero);
+  padding:20px 20px 16px;
+  margin-top:6px;
+  box-shadow:0 14px 30px -20px rgba(11,20,34,.85);
+  isolation:isolate;
+}
+.ticket::before{
+  content:"";position:absolute;inset:0;border-radius:22px;z-index:-1;
+  background:repeating-linear-gradient(118deg, rgba(255,255,255,.05) 0 2px, transparent 2px 9px);
+}
+.seal{
+  position:absolute;right:15px;top:-15px;width:68px;height:68px;border-radius:50%;
+  background:var(--coral);color:#fff;display:grid;place-content:center;text-align:center;
+  transform:rotate(7deg);
+  box-shadow:0 8px 18px -10px rgba(232,93,42,.9);
+  border:2px solid rgba(255,255,255,.35);
+}
+.seal::after{content:"";position:absolute;inset:4px;border-radius:50%;border:1px dashed rgba(255,255,255,.65)}
+.seal-n{display:block;font-size:1.3rem;line-height:1;font-weight:700}
+.seal-t{display:block;font-size:.75rem;letter-spacing:.1em;margin-top:3px;opacity:.92}
+.seal.done{background:var(--mint)}
+.ticket-top{display:flex;align-items:baseline;gap:10px}
+.eyebrow{font-size:.75rem;letter-spacing:.16em;color:rgba(250,246,238,.6);text-transform:uppercase}
+.ticket-day{font-size:.75rem;color:rgba(250,246,238,.72);margin-left:auto;padding-right:74px}
+.ticket-title{font-family:Jua,Pretendard,sans-serif;font-size:1.6rem;line-height:1.25;letter-spacing:-.01em;margin:8px 0 4px;font-weight:400}
+.ticket-desc{margin:0;font-size:.85rem;line-height:1.55;color:rgba(250,246,238,.74);max-width:94%}
+.ticket-meta{display:flex;gap:14px;margin-top:12px;font-size:.75rem;color:rgba(250,246,238,.6)}
+.ticket-meta b{color:rgba(250,246,238,.9);font-weight:600}
+.perf{
+  position:relative;height:1px;margin:14px -20px 12px;
+  background-image:linear-gradient(to right, rgba(250,246,238,.34) 0 6px, transparent 6px 12px);
+  background-size:12px 1px;background-repeat:repeat-x;
+}
+.perf::before,.perf::after{content:"";position:absolute;top:-9px;width:18px;height:18px;border-radius:50%;background:var(--bg)}
+.perf::before{left:-9px}
+.perf::after{right:-9px}
+
+/* ---------- 진도 선택 ---------- */
+.stage-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.sp{
+  display:grid;justify-items:center;gap:2px;padding:8px 4px 9px;border-radius:12px;
+  border:1px solid rgba(250,246,238,.24);background:rgba(250,246,238,.06);
+  color:rgba(250,246,238,.82);cursor:pointer;min-width:0;
+  -webkit-tap-highlight-color:transparent;
+}
+.sp-n{font-size:.95rem;font-weight:700;line-height:1}
+.sp-t{font-size:.75rem;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.sp.on{background:var(--coral);border-color:var(--coral);color:#fff;box-shadow:0 3px 0 rgba(0,0,0,.18)}
+.sp:active{transform:translateY(1px)}
+
+/* ---------- 버튼 ---------- */
+.btn{
+  display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  border:0;border-radius:14px;cursor:pointer;
+  font-weight:600;letter-spacing:-.01em;
+  transition:transform .07s ease, box-shadow .07s ease, background-color .15s ease;
+}
+.btn-primary{
+  width:100%;padding:15px 18px;font-size:1rem;
+  background:var(--coral);color:#fff;
+  box-shadow:0 4px 0 var(--coral-dark);
+}
+.btn-primary:active{transform:translateY(3px);box-shadow:0 1px 0 var(--coral-dark)}
+.btn-primary[disabled]{background:var(--surface-2);color:var(--ink-2);box-shadow:0 4px 0 var(--line);cursor:default;transform:none}
+.btn-ghost{
+  width:100%;padding:14px 18px;font-size:.94rem;
+  background:var(--surface);color:var(--ink);
+  border:1.5px solid var(--line);box-shadow:var(--shadow);
+}
+.btn-ghost:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.ticket .btn-primary{margin-top:2px}
+
+/* ---------- 레벨 ---------- */
+.level{margin-top:18px}
+.level-row{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.level-lv{display:flex;align-items:baseline;gap:5px}
+.level-lv-k{font-size:.75rem;letter-spacing:.12em;color:var(--ink-2)}
+.level-lv-n{font-size:1.5rem;font-weight:700;line-height:1}
+.level-mid{min-width:0;text-align:right}
+.level-title{display:block;font-size:.9rem;font-weight:600;letter-spacing:-.01em}
+.level-xp{display:block;font-size:.75rem;color:var(--ink-2);margin-top:2px}
+.meter{height:9px;border-radius:999px;background:var(--surface-2);margin:10px 0 7px;overflow:hidden}
+.meter i{display:block;height:100%;width:0;border-radius:999px;background:var(--mint);transition:width .5s cubic-bezier(.2,.8,.2,1)}
+.level-foot{display:flex;justify-content:space-between;gap:10px;font-size:.75rem;color:var(--ink-2)}
+.level-foot b{color:var(--ink);font-weight:700}
+
+/* ---------- 공통 블록 ---------- */
+.block{margin-top:26px}
+.block-head{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin-bottom:12px}
+.block-head h2{
+  margin:0;font-family:Jua,Pretendard,sans-serif;font-weight:400;
+  font-size:1.06rem;letter-spacing:-.01em;
+}
+.block-head .hint{font-size:.75rem;color:var(--ink-2)}
+
+/* ---------- 스탬프 ---------- */
+.stamps{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:6px}
+.stamp-cell{display:grid;justify-items:center;gap:5px;min-width:0}
+.stamp-w{font-size:.75rem;color:var(--ink-2)}
+.stamp-cell.is-today .stamp-w{color:var(--coral-ink);font-weight:700}
+.stamp-dot{
+  width:100%;max-width:40px;aspect-ratio:1;border-radius:50%;
+  border:1.5px dashed var(--line-strong);
+  display:grid;place-items:center;font-size:.9rem;font-weight:700;color:transparent;
+  background:transparent;
+}
+.stamp-dot.on{border:1.5px solid var(--mint);background:var(--mint);color:#fff}
+.stamp-cell.is-today .stamp-dot{border-color:var(--coral);border-style:dashed}
+.stamp-cell.is-today .stamp-dot.on{border-style:solid;border-color:var(--mint)}
+.stamp-day{font-size:.75rem;color:var(--ink-2);opacity:.75}
+
+/* ---------- 단계 경로 ---------- */
+.path{list-style:none;margin:0;padding:0;position:relative}
+.path::before{
+  content:"";position:absolute;left:21px;top:28px;bottom:28px;
+  border-left:2px dashed var(--line-strong);opacity:.75;
+}
+.path-item{position:relative}
+.path-btn{
+  position:relative;width:100%;display:flex;align-items:center;gap:13px;
+  padding:9px 0;background:none;border:0;text-align:left;cursor:pointer;min-width:0;
+}
+.node{
+  flex:0 0 auto;width:44px;height:44px;border-radius:50%;
+  border:2px solid var(--navy);background:var(--surface);color:var(--navy);
+  display:grid;place-items:center;font-size:.98rem;font-weight:700;
+  position:relative;z-index:1;
+}
+.node.done{background:var(--mint);border-color:var(--mint);color:#fff}
+.node.now{box-shadow:0 0 0 4px var(--coral-tint)}
+.path-body{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.path-title{font-family:Jua,Pretendard,sans-serif;font-size:1.02rem;line-height:1.3;letter-spacing:-.01em}
+.path-sub{font-size:.75rem;color:var(--ink-2);line-height:1.4;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.path-meta{flex:0 0 auto;display:grid;justify-items:end;gap:3px}
+.path-count{font-size:.75rem;color:var(--ink-2)}
+.path-go{font-size:.75rem;color:var(--coral-ink);font-weight:600}
+.path-now{
+  font-size:.75rem;font-weight:700;color:#fff;background:var(--coral);
+  border-radius:999px;padding:1px 8px 2px;line-height:1.4;white-space:nowrap;
+}
+
+/* ---------- 오답 복습 ---------- */
+.review{
+  width:100%;margin-top:24px;display:flex;align-items:center;gap:12px;
+  padding:14px 16px;border-radius:14px;
+  background:var(--surface);border:1.5px solid var(--line);border-left:4px solid var(--coral);
+  text-align:left;cursor:pointer;
+}
+.review:active{transform:translateY(1px)}
+.review.off{border-left-color:var(--line);cursor:default;opacity:.6}
+.review-badge{
+  flex:0 0 auto;font-size:.75rem;letter-spacing:.06em;color:var(--coral-ink);
+  border:1px solid currentColor;border-radius:999px;padding:3px 8px;
+}
+.review-body{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.review-title{font-size:.94rem;font-weight:600;letter-spacing:-.01em}
+.review-sub{font-size:.75rem;color:var(--ink-2);line-height:1.45}
+.review-go{flex:0 0 auto;font-size:.75rem;font-weight:700;color:var(--coral-ink)}
+.foot{margin:26px 0 0;text-align:center;font-size:.75rem;color:var(--ink-2);letter-spacing:.02em;line-height:1.7}
+
+/* ---------- 퀴즈 ---------- */
+.quiz-head{
+  position:sticky;top:0;z-index:10;
+  display:flex;align-items:center;gap:11px;
+  padding:14px 0 10px;
+  background:linear-gradient(to bottom,#FAF6EE 70%,rgba(250,246,238,0));
+}
+.back{
+  flex:0 0 auto;width:38px;height:38px;border-radius:50%;
+  border:1.5px solid var(--line);background:var(--surface);cursor:pointer;
+  display:grid;place-items:center;font-size:1.05rem;line-height:1;
+}
+.bar{flex:1 1 auto;min-width:0;height:10px;border-radius:999px;background:var(--surface-2);overflow:hidden}
+.bar i{display:block;height:100%;width:0;border-radius:999px;background:var(--mint);transition:width .35s cubic-bezier(.2,.8,.2,1)}
+.count{flex:0 0 auto;font-size:.75rem;color:var(--ink-2)}
+
+.quiz-body{padding:8px 0 150px}
+.q-tags{display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-bottom:11px}
+.q-type{
+  font-size:.75rem;letter-spacing:.06em;color:var(--ink-2);
+  border:1px solid var(--line);border-radius:999px;padding:3px 9px;background:var(--surface);
+}
+.retry-badge{
+  font-size:.75rem;font-weight:700;padding:3px 9px;border-radius:999px;
+  background:var(--coral-tint);color:var(--coral-ink);border:1px solid rgba(232,93,42,.35);
+}
+.combo{margin-left:auto;font-size:.75rem;font-weight:700;color:var(--coral-ink)}
+.case{
+  position:relative;margin:0 0 18px;padding:14px 15px 13px;
+  background:var(--surface);border:1px solid var(--line);border-radius:14px;
+  font-size:.86rem;line-height:1.62;
+}
+.case::before{
+  content:"알바 사례";position:absolute;top:-8px;left:13px;padding:0 6px;
+  background:var(--surface);font-size:.75rem;letter-spacing:.06em;color:var(--ink-2);
+}
+.q-text{margin:0 0 18px;font-size:1.12rem;line-height:1.62;font-weight:600;letter-spacing:-.01em}
+.q-text .blank{
+  display:inline-block;min-width:3.4em;margin:0 .12em;padding:0 .3em;
+  border:0;border-bottom:2px dashed var(--ink-2);background:transparent;
+  font:inherit;font-weight:700;color:var(--coral-ink);text-align:center;cursor:pointer;
+}
+.q-text .blank.filled{border-bottom-style:solid;border-bottom-color:var(--coral)}
+
+.opts{display:grid;gap:10px}
+.opt{
+  display:flex;align-items:flex-start;gap:10px;width:100%;
+  padding:14px 15px;text-align:left;line-height:1.45;
+  background:var(--surface);border:1.5px solid var(--line);border-radius:14px;
+  box-shadow:0 3px 0 var(--line);cursor:pointer;
+}
+.opt:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.opt .mark{
+  flex:0 0 auto;width:22px;height:22px;border-radius:50%;margin-top:1px;
+  border:1.5px solid var(--line-strong);color:var(--ink-2);
+  display:grid;place-items:center;font-size:.75rem;font-weight:700;
+}
+.opt.sel{border-color:var(--navy);background:var(--sel-bg);box-shadow:0 3px 0 var(--navy)}
+.opt.sel .mark{background:var(--navy);border-color:var(--navy);color:var(--bg)}
+.opt.ok{border-color:var(--mint);background:var(--mint-tint);box-shadow:0 3px 0 var(--mint)}
+.opt.ok .mark{background:var(--mint);border-color:var(--mint);color:#fff}
+.opt.no{border-color:var(--coral);background:var(--coral-tint);box-shadow:0 3px 0 var(--coral)}
+.opt.no .mark{background:var(--coral);border-color:var(--coral);color:#fff}
+.opt[disabled]{cursor:default}
+
+.ox{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.oxbtn{
+  position:relative;height:118px;border-radius:20px;background:var(--surface);
+  border:1.5px solid var(--line);box-shadow:0 4px 0 var(--line);cursor:pointer;
+  font-family:Jua,Pretendard,sans-serif;font-size:2.5rem;color:var(--ink);
+}
+.oxbtn::after{
+  position:absolute;top:9px;right:11px;font-family:Pretendard,sans-serif;
+  font-size:1rem;font-weight:700;line-height:1;
+}
+.oxbtn.ok::after{content:"✓"}
+.oxbtn.no::after{content:"✕"}
+.oxbtn:active{transform:translateY(2px);box-shadow:0 2px 0 var(--line)}
+.oxbtn.sel{border-color:var(--navy);box-shadow:0 4px 0 var(--navy);color:var(--navy);background:var(--sel-bg)}
+.oxbtn.ok{border-color:var(--mint);background:var(--mint-tint);color:var(--mint-ink);box-shadow:0 4px 0 var(--mint)}
+.oxbtn.no{border-color:var(--coral);background:var(--coral-tint);color:var(--coral-ink);box-shadow:0 4px 0 var(--coral)}
+
+.chips{display:flex;flex-wrap:wrap;gap:9px}
+.chip{
+  padding:12px 16px;border-radius:12px;
+  background:var(--surface);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);
+  font-family:"JetBrains Mono",Pretendard,sans-serif;font-weight:700;font-size:.95rem;
+  cursor:pointer;
+}
+.chip:active{transform:translateY(2px);box-shadow:0 1px 0 var(--line)}
+.chip.used{opacity:.32;box-shadow:none;transform:translateY(2px)}
+.chip-hint{margin:14px 0 0;font-size:.75rem;color:var(--ink-2)}
+.chip.ok{border-color:var(--mint);background:var(--mint-tint);color:var(--mint-ink);box-shadow:0 3px 0 var(--mint)}
+.chip.no{border-color:var(--coral);background:var(--coral-tint);color:var(--coral-ink);box-shadow:0 3px 0 var(--coral)}
+.chip-ic{margin-left:5px;font-weight:700}
+.chip[disabled]{cursor:default}
+
+.match{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:10px 12px}
+.mcol{display:grid;gap:10px;align-content:start;min-width:0}
+.mitem{
+  padding:12px 11px;border-radius:12px;text-align:left;line-height:1.35;font-size:.84rem;
+  background:var(--surface);border:1.5px solid var(--line);box-shadow:0 3px 0 var(--line);
+  cursor:pointer;min-height:56px;
+}
+.mitem.pick{border-color:var(--navy);box-shadow:0 3px 0 var(--navy)}
+.mitem.matched{
+  border-color:var(--mint);background:var(--mint-tint);color:var(--mint-ink);
+  box-shadow:none;cursor:default;
+}
+.mitem.matched::after{content:" ✓";font-weight:700}
+.mitem.wrong{animation:shake .32s;border-color:var(--coral)}
+@keyframes shake{
+  0%,100%{transform:translateX(0)}
+  25%{transform:translateX(-5px)}
+  50%{transform:translateX(5px)}
+  75%{transform:translateX(-3px)}
+}
+.match-hint{margin:14px 0 0;font-size:.75rem;color:var(--ink-2);text-align:center}
+
+.quiz-foot{
+  position:fixed;left:0;right:0;bottom:0;z-index:20;
+  padding:12px 18px calc(16px + env(safe-area-inset-bottom));
+  background:linear-gradient(to top,#FAF6EE 76%,rgba(250,246,238,0));
+}
+.quiz-foot .btn{max-width:524px;margin:0 auto;display:flex}
+
+/* ---------- 피드백 시트 ---------- */
+.scrim{position:fixed;inset:0;z-index:30;background:rgba(9,17,30,.45);opacity:0;transition:opacity .22s ease}
+.scrim.on{opacity:1}
+.sheet{
+  position:fixed;left:0;right:0;bottom:0;z-index:31;
+  max-width:560px;margin:0 auto;
+  background:var(--surface);
+  border-radius:22px 22px 0 0;
+  padding:0 20px calc(18px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 44px -20px rgba(0,0,0,.55);
+  transform:translateY(104%);
+  transition:transform .3s cubic-bezier(.2,.9,.25,1);
+  max-height:90vh;
+  overflow-y:auto;
+  -webkit-overflow-scrolling:touch;
+}
+.sheet.on{transform:translateY(0)}
+.sheet::before{
+  content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);
+  width:36px;height:4px;border-radius:2px;background:var(--line);
+}
+.sheet-head{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:22px 0 10px}
+.sheet-title{font-family:Jua,Pretendard,sans-serif;font-size:1.42rem;line-height:1.2}
+.sheet.ok .sheet-title{color:var(--mint-ink)}
+.sheet.no .sheet-title{color:var(--coral-ink)}
+.sheet-xp{
+  flex:0 0 auto;font-size:.82rem;font-weight:700;color:var(--mint-ink);
+  background:var(--mint-tint);border-radius:999px;padding:4px 11px;
+}
+.sheet-ans{
+  margin:0 0 12px;padding:10px 12px;border-radius:10px;
+  font-size:.9rem;font-weight:700;line-height:1.5;
+  background:var(--coral-tint);color:var(--coral-ink);
+  border:1px solid rgba(232,93,42,.28);
+}
+.sheet-why{margin:0 0 14px;font-size:.92rem;line-height:1.66}
+.sheet-note{
+  margin:0 0 16px;padding:10px 12px;border-radius:10px;font-size:.78rem;line-height:1.55;
+  background:var(--surface-2);color:var(--ink-2);
+}
+.sheet-note.mint{background:var(--mint-tint);color:var(--mint-ink)}
+.sheet-alt{
+  display:block;width:100%;padding:14px 0 0;background:none;border:0;
+  font-size:.84rem;color:var(--ink-2);cursor:pointer;
+}
+
+/* ---------- 결과 ---------- */
+#scr-result{text-align:center;padding-top:24px}
+.stamp-seal{
+  width:152px;height:152px;margin:0 auto 20px;border-radius:50%;
+  border:3px solid var(--coral);color:var(--coral);
+  display:grid;place-content:center;gap:2px;position:relative;
+  transform:rotate(-8deg);
+  animation:stampIn .55s cubic-bezier(.2,1.35,.4,1) both;
+}
+.stamp-seal::after{content:"";position:absolute;inset:7px;border-radius:50%;border:1.5px dashed currentColor;opacity:.55}
+.stamp-seal.mint{border-color:var(--mint);color:var(--mint-ink)}
+.stamp-main{font-family:Jua,Pretendard,sans-serif;font-size:1.7rem;line-height:1.1}
+.stamp-date{font-size:.75rem;letter-spacing:.06em;opacity:.75}
+@keyframes stampIn{
+  0%{opacity:0;transform:scale(1.7) rotate(-22deg)}
+  60%{opacity:1;transform:scale(.96) rotate(-6deg)}
+  100%{opacity:1;transform:scale(1) rotate(-8deg)}
+}
+.result-title{font-family:Jua,Pretendard,sans-serif;font-weight:400;font-size:1.6rem;margin:0 0 6px;letter-spacing:-.01em}
+.result-sub{margin:0 0 20px;font-size:.86rem;color:var(--ink-2);line-height:1.6}
+.result-grid{display:flex;margin:0 0 4px;padding:15px 0;background:var(--surface);border:1.5px solid var(--line);border-radius:16px}
+.rstat{flex:1 1 0;min-width:0;display:grid;justify-items:center;gap:1px;border-left:1px dashed var(--line)}
+.rstat:first-child{border-left:0}
+.rstat:first-child .rstat-v{color:var(--coral-ink)}
+.rstat-k{font-size:.75rem;color:var(--ink-2)}
+.rstat-v{font-size:1.24rem;font-weight:700;line-height:1.2}
+.rstat-u{font-size:.75rem;color:var(--ink-2)}
+.result-note{margin:16px 0 0;font-size:.78rem;color:var(--ink-2);line-height:1.6}
+.result-actions{display:grid;gap:10px;margin-top:22px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:40;overflow:hidden}
+.confetti i{position:absolute;top:-14px;width:8px;height:12px;border-radius:2px;animation:fall 1.9s linear forwards}
+@keyframes fall{to{transform:translateY(106vh) rotate(560deg);opacity:0}}
+
+/* ---------- 테스트 모드 ---------- */
+.t-scrim{position:fixed;inset:0;z-index:32;background:rgba(9,17,30,.42);opacity:0;transition:opacity .22s ease}
+.t-scrim.on{opacity:1}
+.t-drawer{
+  position:fixed;left:0;right:0;bottom:0;z-index:33;
+  max-width:560px;margin:0 auto;
+  background:var(--surface);border-top:1px solid var(--line);
+  border-radius:22px 22px 0 0;
+  padding:0 18px calc(16px + env(safe-area-inset-bottom));
+  box-shadow:0 -14px 44px -20px rgba(0,0,0,.5);
+  transform:translateY(104%);
+  transition:transform .3s cubic-bezier(.2,.9,.25,1);
+}
+.t-drawer.on{transform:translateY(0)}
+.t-drawer::before{
+  content:"";position:absolute;left:50%;top:8px;transform:translateX(-50%);
+  width:36px;height:4px;border-radius:2px;background:var(--line);
+}
+.t-head{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:20px 0 4px}
+.t-title{font-family:Jua,Pretendard,sans-serif;font-size:1.18rem;line-height:1.2;letter-spacing:-.01em}
+.t-close{
+  flex:0 0 auto;width:28px;height:28px;border-radius:50%;
+  border:1px solid var(--line);background:var(--bg);color:var(--ink-2);
+  display:grid;place-items:center;font-size:.75rem;line-height:1;cursor:pointer;
+}
+.t-sub{margin:2px 0 13px;font-size:.75rem;line-height:1.55;color:var(--ink-2)}
+.t-list{display:grid;gap:7px}
+.t-item{
+  display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  padding:10px 12px;border-radius:12px;
+  background:var(--bg);border:1px solid var(--line);cursor:pointer;
+  -webkit-tap-highlight-color:transparent;
+}
+.t-item:active{transform:translateY(1px)}
+.t-item-b{flex:1 1 auto;min-width:0;display:grid;gap:2px}
+.t-item-t{font-size:.86rem;font-weight:600;letter-spacing:-.01em;line-height:1.3}
+.t-item-d{font-size:.75rem;color:var(--ink-2);line-height:1.4}
+.t-item-go{flex:0 0 auto;font-size:.75rem;font-weight:700;color:var(--coral-ink)}
+.t-now{
+  display:flex;justify-content:space-between;gap:10px;
+  margin:12px 0 0;padding-top:10px;border-top:1px dashed var(--line);
+  font-size:.75rem;color:var(--ink-2);
+}
+.t-now b{color:var(--ink);font-weight:700}
+.t-toast{
+  position:fixed;left:50%;bottom:calc(22px + env(safe-area-inset-bottom));z-index:34;
+  transform:translate(-50%,14px);max-width:86vw;text-align:center;
+  padding:9px 14px;border-radius:999px;
+  background:var(--hero);color:var(--on-hero);font-size:.76rem;line-height:1.4;
+  opacity:0;pointer-events:none;
+  transition:opacity .2s ease, transform .2s ease;
+}
+.t-toast.on{opacity:1;transform:translate(-50%,0)}
+
+@media (prefers-color-scheme: dark){
+  .quiz-head{background:linear-gradient(to bottom,#0B1422 64%,rgba(11,20,34,0))}
+  .quiz-foot{background:linear-gradient(to top,#0B1422 72%,rgba(11,20,34,0))}
+  .sheet-ans{border-color:rgba(255,122,69,.35)}
+  .sp.on{box-shadow:0 3px 0 rgba(0,0,0,.35)}
+}
+
+@media (min-width:640px){
+  #app{max-width:600px;padding-left:24px;padding-right:24px}
+}
+</style>
+</head>
+<body>
+<main id="app">
+
+  <!-- ================= 홈 ================= -->
+  <section id="scr-hub" class="screen">
+    <header class="topbar">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true">성직</span>
+        <div class="brand-text">
+          <span class="brand-title">데일리 퀘스트</span>
+          <span class="brand-sub">UNIT 1 · 근로관계법</span>
+        </div>
+      </div>
+      <div class="topbar-right">
+        <div class="streak" title="연속 학습일">
+          <svg class="flame" viewBox="0 0 24 24" aria-hidden="true"><path d="M12.2 2c1.5 3.2.3 4.7-1.1 6.3-1.5 1.7-2.9 3.3-2.9 5.9 0 2.6 2 4.8 4.7 4.8 2.9 0 5-2.2 5-5.1 0-4.2-3.4-6.4-5.7-11.9Z" fill="currentColor"/><path d="M11.2 13c.8 1.3.3 2-.3 2.7-.5.6-.9 1.1-.9 1.9 0 1.2 1 2.1 2.2 2.1s2.3-.9 2.3-2.2c0-1.9-1.7-2.7-3.3-4.5Z" fill="var(--bg)" opacity=".9"/></svg>
+          <span class="streak-n mono" id="streak-n">0<small>일</small></span>
+        </div>
+        <button type="button" class="icon-btn" id="btn-close" aria-label="강의실로 돌아가기" hidden>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M6 6l12 12M18 6 6 18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/></svg>
+        </button>
+        <button type="button" class="icon-btn" id="btn-mute" aria-pressed="false" aria-label="소리 끄기">
+          <svg viewBox="0 0 24 24" aria-hidden="true">
+            <path d="M4 9h3.2L12 5.3v13.4L7.2 15H4z" fill="currentColor"/>
+            <path class="waves" d="M15.4 8.6a4.6 4.6 0 0 1 0 6.8M17.8 6.2a8 8 0 0 1 0 11.6" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round"/>
+            <path class="slash" d="M15 9.5 20.5 15M20.5 9.5 15 15" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <button type="button" class="btn-test" id="btn-test" aria-expanded="false" aria-controls="t-drawer" hidden><span class="dot" aria-hidden="true"></span>테스트</button>
+      </div>
+    </header>
+
+    <div class="ticket" id="ticket">
+      <div class="seal" id="seal"><span class="seal-n mono" id="seal-n">10</span><span class="seal-t" id="seal-t">문제</span></div>
+      <div class="ticket-top">
+        <span class="eyebrow">Today's Quest</span>
+        <span class="ticket-day mono" id="ticket-day">12.11 (금)</span>
+      </div>
+      <h1 class="ticket-title" id="ticket-title">오늘의 10문제</h1>
+      <p class="ticket-desc" id="ticket-desc">1단계 법 · 계약 · 임금 문제 8개 + 오답 복습 2개</p>
+      <div class="ticket-meta">
+        <span><b class="mono" id="ticket-left">10</b>문제</span>
+        <span>약 <b class="mono">3~5</b>분</span>
+        <span><b class="mono">+XP</b> 적립</span>
+      </div>
+      <div class="perf"></div>
+      <div class="stage-pick" id="stage-pick" role="tablist" aria-label="현재 진도 단계">
+        <button type="button" class="sp" data-stage="1" role="tab"><span class="sp-n mono">1</span><span class="sp-t">법·계약</span></button>
+        <button type="button" class="sp" data-stage="2" role="tab"><span class="sp-n mono">2</span><span class="sp-t">근로시간</span></button>
+        <button type="button" class="sp" data-stage="3" role="tab"><span class="sp-n mono">3</span><span class="sp-t">해고·퇴직</span></button>
+      </div>
+      <button type="button" class="btn btn-primary" id="btn-daily">오늘의 퀘스트 시작</button>
+    </div>
+
+    <section class="level" aria-label="레벨">
+      <div class="level-row">
+        <div class="level-lv"><span class="level-lv-k">LV</span><span class="level-lv-n mono" id="lv-n">1</span></div>
+        <div class="level-mid">
+          <span class="level-title" id="lv-title">첫 출근</span>
+          <span class="level-xp mono" id="lv-xp">0 XP</span>
+        </div>
+      </div>
+      <div class="meter"><i id="meter-fill"></i></div>
+      <div class="level-foot">
+        <span id="lv-next">다음 레벨까지 <b class="mono">100</b> XP</span>
+        <span class="mono" id="lv-solved">0/37 정답</span>
+      </div>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>이번 주 스탬프</h2>
+        <span class="hint">오늘의 퀘스트를 끝내면 하나</span>
+      </div>
+      <div class="stamps" id="stamps"></div>
+      <p class="frz-note" id="frz-note"></p>
+    </section>
+
+    <section class="block">
+      <div class="block-head">
+        <h2>자유 연습</h2>
+        <span class="hint">스탬프 없이 원하는 단계만</span>
+      </div>
+      <ol class="path" id="path"></ol>
+    </section>
+
+    <button type="button" class="review" id="btn-review">
+      <span class="review-badge">오답</span>
+      <span class="review-body">
+        <span class="review-title">오답 집중 복습</span>
+        <span class="review-sub" id="review-sub">틀린 문제만 다시 모아 풀기</span>
+      </span>
+      <span class="review-go" id="review-go">복습 →</span>
+    </button>
+
+    <footer class="foot">
+      프로토타입 · UNIT 1 근로관계법 <span id="foot-n">37</span>문제<br>
+      『성공적인 직업생활』 입문편 최종 원고 기준
+    </footer>
+  </section>
+
+  <!-- ================= 퀴즈 ================= -->
+  <section id="scr-quiz" class="screen" hidden>
+    <div class="quiz-head">
+      <button type="button" class="back" id="btn-quit" aria-label="그만두기">←</button>
+      <div class="bar"><i id="bar-fill"></i></div>
+      <span class="count mono" id="q-count">0 / 10</span>
+    </div>
+    <div class="quiz-body">
+      <div class="q-tags">
+        <span class="q-type" id="q-type">O / X</span>
+        <span class="retry-badge" id="q-retry" hidden>다시 도전</span>
+        <span class="combo mono" id="q-combo" hidden></span>
+      </div>
+      <div class="case" id="q-case" hidden></div>
+      <div class="q-text" id="q-text"></div>
+      <div class="q-area" id="q-area"></div>
+    </div>
+    <div class="quiz-foot" id="quiz-foot">
+      <button type="button" class="btn btn-primary" id="btn-check" disabled>확인</button>
+    </div>
+  </section>
+
+  <!-- ================= 결과 ================= -->
+  <section id="scr-result" class="screen" hidden>
+    <div class="stamp-seal" id="stamp-seal">
+      <span class="stamp-main">클리어</span>
+      <span class="stamp-date mono" id="stamp-date">12.11</span>
+    </div>
+    <h2 class="result-title" id="result-title">퀘스트 클리어</h2>
+    <p class="result-sub" id="result-sub"></p>
+    <div class="result-grid">
+      <div class="rstat"><span class="rstat-k">첫 시도</span><span class="rstat-v mono" id="r-first">0/0</span><span class="rstat-u">정답</span></div>
+      <div class="rstat"><span class="rstat-k">획득</span><span class="rstat-v mono" id="r-xp">+0</span><span class="rstat-u">XP</span></div>
+      <div class="rstat"><span class="rstat-k">최대 콤보</span><span class="rstat-v mono" id="r-combo">0</span><span class="rstat-u">연속</span></div>
+      <div class="rstat"><span class="rstat-k">연속 학습</span><span class="rstat-v mono" id="r-streak">0</span><span class="rstat-u">일</span></div>
+    </div>
+    <section class="block">
+      <div class="block-head"><h2>이번 주 스탬프</h2></div>
+      <div class="stamps" id="stamps-result"></div>
+    </section>
+    <p class="result-note" id="result-note"></p>
+    <div class="result-actions">
+      <button type="button" class="btn btn-ghost" id="btn-review2" hidden>오답 집중 복습</button>
+      <button type="button" class="btn btn-primary" id="btn-home">홈으로</button>
+    </div>
+  </section>
+
+  <!-- ================= 테스트 모드 (?test=1) ================= -->
+  <div class="t-scrim" id="t-scrim" hidden></div>
+  <div class="t-drawer" id="t-drawer" role="dialog" aria-modal="true" aria-labelledby="t-title" hidden>
+    <div class="t-head">
+      <span class="t-title" id="t-title">테스트 모드</span>
+      <button type="button" class="t-close" id="t-close" aria-label="닫기">✕</button>
+    </div>
+    <p class="t-sub">상태를 한 번에 바꿔서 화면이 어떻게 바뀌는지 확인해요. 실제 학습 기록이 바뀌니 확인한 뒤에는 초기화하거나 그대로 이어 쓰면 돼요.</p>
+    <div class="t-list">
+      <button type="button" class="t-item" data-test="reset">
+        <span class="t-item-b"><span class="t-item-t">처음 상태로 초기화</span><span class="t-item-d">스트릭 0 · XP 0 · 스탬프·오답 모두 비우기</span></span>
+        <span class="t-item-go">적용</span>
+      </button>
+      <button type="button" class="t-item" data-test="streak3">
+        <span class="t-item-b"><span class="t-item-t">어제까지 3일 연속 완료</span><span class="t-item-d">오늘 한 판 풀면 4일째로 이어지는지 확인</span></span>
+        <span class="t-item-go">적용</span>
+      </button>
+      <button type="button" class="t-item" data-test="gap">
+        <span class="t-item-b"><span class="t-item-t">하루 빠진 상태 (스트릭 끊김)</span><span class="t-item-d">4일 했지만 어제를 비워 0일로 돌아가는지 확인</span></span>
+        <span class="t-item-go">적용</span>
+      </button>
+      <button type="button" class="t-item" data-test="wrong3">
+        <span class="t-item-b"><span class="t-item-t">오답 3개 쌓아 보기</span><span class="t-item-d">오답 집중 복습 버튼과 우선 출제 확인</span></span>
+        <span class="t-item-go">적용</span>
+      </button>
+      <button type="button" class="t-item" data-test="stage2">
+        <span class="t-item-b"><span class="t-item-t">진도 2단계로 바꾸기</span><span class="t-item-d">오늘의 퀘스트가 2단계에서 나오는지 확인</span></span>
+        <span class="t-item-go">적용</span>
+      </button>
+      <button type="button" class="t-item" data-test="xp">
+        <span class="t-item-b"><span class="t-item-t">+100 XP (레벨업 체험)</span><span class="t-item-d">레벨 숫자와 칭호가 바뀌는지 확인</span></span>
+        <span class="t-item-go">적용</span>
+      </button>
+    </div>
+    <p class="t-now" id="t-now"></p>
+  </div>
+  <div class="t-toast" id="t-toast" hidden></div>
+
+  <div class="scrim" id="scrim" hidden></div>
+  <div class="sheet" id="sheet" hidden>
+    <div class="sheet-head">
+      <span class="sheet-title" id="sheet-title">정답!</span>
+      <span class="sheet-xp mono" id="sheet-xp" hidden>+10 XP</span>
+    </div>
+    <p class="sheet-ans" id="sheet-ans" hidden></p>
+    <p class="sheet-why" id="sheet-why"></p>
+    <p class="sheet-note" id="sheet-note" hidden></p>
+    <button type="button" class="btn btn-primary" id="sheet-btn">계속</button>
+    <button type="button" class="sheet-alt" id="sheet-alt" hidden>계속 풀기</button>
+  </div>
+
+  <div class="confetti" id="confetti" aria-hidden="true"></div>
+</main>
+
+<script>
+(function(){
+'use strict';
+
+/* ============================================================
+   1. 문제 데이터 — UNIT 1 근로관계법 최종 원고(u1_full.py) 기준
+   ※ 새로 보강한 문항은 q32~q36. 기존 q01~q31의 ID는
+      학습 기록(sq_ok_<id>) 유지를 위해 그대로 둔다.
+   ============================================================ */
+var Q = [
+  /* ---------- 1단계 · 법 · 계약 · 임금 ---------- */
+  { id:'q01', stage:1, type:'ox',
+    text:'이름표가 ‘알바’여도, 임금을 받고 사장님의 지휘·감독 아래 일했다면 근로기준법의 근로자이다.',
+    answer:true,
+    why:'근로자인지는 계약서의 이름표가 아니라 임금을 받았는지, 지휘·감독 아래 일했는지로 판단한다.' },
+
+  { id:'q02', stage:1, type:'choice',
+    text:'다음 중 집단적 근로관계법에 속하는 것은?',
+    options:['근로기준법','최저임금법','노동조합법','산업안전보건법'],
+    answer:2,
+    why:'여럿이 힘을 모아 사용자와 마주하는 법이 집단법이다. 근로기준법·최저임금법·산업안전보건법은 개별법이다.' },
+
+  { id:'q03', stage:1, type:'blank',
+    text:'근로기준법이 정한 기준보다 낮은 조건을 정한 근로계약은 그 부분에 한해 {}이다.',
+    chips:['무효','유효','취소','해제'],
+    answers:['무효'],
+    why:'근로자가 동의했더라도 법보다 낮으면 그 부분만 무효가 되고, 법이 정한 기준이 그대로 적용된다.' },
+
+  { id:'q04', stage:1, type:'choice',
+    case:'상시 근로자 4명인 카페에서 일한다. 사장님이 “우리 가게는 연차도 없고, 밤 10시가 넘어도 가산수당은 없어”라고 한다.',
+    text:'사장님 말은 법적으로 맞을까?',
+    options:[
+      '맞다. 상시 근로자 5인 미만이라 연차·가산수당 규정이 적용되지 않는다',
+      '틀리다. 알바도 근로기준법상 근로자라서 연차를 줘야 한다',
+      '틀리다. 1주 15시간 이상 일하면 연차가 생긴다',
+      '틀리다. 근로계약서에 적혀 있어도 법보다 낮으면 무효다'
+    ],
+    answer:0,
+    why:'5인 미만에서는 연차·가산수당·해고 제한 규정이 빠진다. 다만 해고예고·휴게·주휴일은 그대로 적용된다. 1주 15시간은 5인 이상 사업장에서 주휴·연차를 가르는 선이고, 법보다 낮은 약속이 무효가 되는 것도 그 부분에 법이 적용될 때의 이야기다.' },
+
+  { id:'q05', stage:1, type:'ox',
+    text:'기간제 근로자는 계약을 여러 번 갱신하지 않았다면, 총 2년을 넘겨도 무기계약이 되지 않는다.',
+    answer:false,
+    why:'갱신 횟수가 아니라 계속 근로한 총기간이 기준이다. 2년을 넘으면 넘는 날부터 무기계약으로 본다.' },
+
+  { id:'q06', stage:1, type:'blank',
+    text:'2027년에 적용되는 최저임금은 시간급 {}원이다.',
+    chips:['10,700','10,320','2,236,300','9,860'],
+    answers:['10,700'],
+    why:'월 환산액은 2,236,300원(209시간). 업종과 상관없이 모든 사업장에 같은 금액이 적용된다.' },
+
+  { id:'q07', stage:1, type:'choice',
+    case:'야근 수당 대신 매장 과자 한 봉지를 받았다.',
+    text:'어긴 임금 지급 원칙은?',
+    options:['통화불','직접불','전액불','정기불'],
+    answer:0,
+    why:'임금은 반드시 돈으로 준다(통화불). 물건이나 상품으로 대신할 수 없다.' },
+
+  { id:'q08', stage:1, type:'match',
+    text:'임금 지급 4원칙과 뜻을 짝지어 보세요.',
+    pairs:[['통화불','반드시 돈으로'],['직접불','본인에게 직접'],['전액불','공제 없이 전액'],['정기불','매월 일정한 날']],
+    why:'네 원칙은 ‘무엇으로·누구에게·얼마나·언제’를 하나씩 맡는다. 과자로 준 야근 수당은 통화불 위반이다.' },
+
+  { id:'q09', stage:1, type:'ox',
+    text:'수습 기간이면 누구나 최저임금의 90%를 줄 수 있다.',
+    answer:false,
+    why:'1년 이상 계약 · 수습 시작일부터 3개월 이내 · 단순노무직이 아닐 때, 셋을 다 갖춰야 90%를 줄 수 있다.' },
+
+  { id:'q10', stage:1, type:'ox',
+    text:'근로기준법보다 유리한 조건을 근로계약으로 정하는 것은 허용된다.',
+    answer:true,
+    why:'법은 최저선이다. 그보다 나은 조건은 얼마든지 약속할 수 있다.' },
+
+  { id:'q32', stage:1, type:'ox',
+    text:'상시 근로자 5인 미만 사업장에서도 근로계약서를 서면으로 만들어 근로자에게 한 부씩 줘야 한다.',
+    answer:true,
+    why:'임금의 구성·계산·지급 방법, 소정근로시간, 휴일, 연차를 적은 서면을 주는 의무(제17조)는 5인 미만에도 그대로 적용된다. 어기면 500만 원 이하의 벌금이다.' },
+
+  /* ---------- 2단계 · 근로시간 · 휴게 · 휴일 · 연차 ---------- */
+  { id:'q11', stage:2, type:'ox',
+    text:'상시 근로자 5인 이상 사업장에서, 성인 근로자의 1주 최장 근로시간은 52시간이다.',
+    answer:true,
+    why:'법정근로 40시간에 연장근로 12시간을 더한 값이다(제53조).' },
+
+  { id:'q12', stage:2, type:'choice',
+    text:'성인 근로자의 법정근로시간은?',
+    options:['1일 8시간 · 1주 40시간','1일 7시간 · 1주 35시간','1일 8시간 · 1주 52시간','1일 7시간 · 1주 40시간'],
+    answer:0,
+    why:'1일 7시간·1주 35시간은 18세 미만 연소근로자 기준이다.' },
+
+  { id:'q13', stage:2, type:'blank',
+    text:'8시간 근무에는 휴게 {}시간 이상, 4시간 근무에는 {}분 이상을 근로시간 도중에 준다.',
+    chips:['1','30','2','60'],
+    answers:['1','30'],
+    why:'휴게시간은 근로시간과 임금에 들어가지 않는다. 출퇴근 전후로 몰아 줄 수는 없다. 다만 1일 근로시간이 4시간인 경우(단시간·반차 등 포함) 근로자가 휴게를 쓰지 않겠다고 명시적으로 요청하면 30분을 주지 않을 수 있다(2026. 12. 10. 시행).' },
+
+  { id:'q14', stage:2, type:'ox',
+    text:'18세 이상 여성 근로자를 밤 10시부터 오전 6시까지, 또는 휴일에 일하게 하려면 그 근로자의 동의를 받아야 한다.',
+    answer:true,
+    why:'여성의 야간·휴일근로는 본인 동의가 있어야 한다(제70조). 성인 남성의 야간·휴일근로에는 따로 동의를 받으라는 조문이 없고, 연장근로는 근로계약·취업규칙에서 정한 범위 안에서 이뤄진다.' },
+
+  { id:'q15', stage:2, type:'choice',
+    case:'편의점에서 1주 12시간을 일하고, 그 주의 소정근로일을 모두 채웠다.',
+    text:'이 주의 주휴수당은?',
+    options:['시급 × 8시간','시급 × 12 ÷ 5시간','0원','시급의 절반'],
+    answer:2,
+    why:'1주 15시간 미만(초단시간)이면 주휴일·주휴수당이 적용되지 않는다. 15시간은 주휴·연차·퇴직금의 출발선이다.' },
+
+  { id:'q16', stage:2, type:'blank',
+    text:'주휴수당을 받으려면 1주 소정근로시간이 {}시간 이상이고, 그 주의 소정근로일을 {}해야 한다.',
+    chips:['15','개근','12','40','결근'],
+    answers:['15','개근'],
+    why:'둘 중 하나만 빠져도 그 주에는 주휴수당이 나오지 않는다.' },
+
+  { id:'q17', stage:2, type:'choice',
+    case:'상시 근로자 5인 이상 사업장에서, 시급 15,000원인 근로자가 하루 8시간을 넘겨 밤 10시부터 11시까지 일했다.',
+    text:'이 1시간의 임금은?',
+    options:['15,000원','22,500원','30,000원','37,500원'],
+    answer:2,
+    why:'연장 50% + 야간 50% = 100%. 15,000 × (1 + 0.5 + 0.5) = 30,000원이다.' },
+
+  { id:'q18', stage:2, type:'ox',
+    text:'3년 이상 근무하면 매년 연차가 1일씩 늘어난다.',
+    answer:false,
+    why:'최초 1년을 넘긴 기간에 대해 2년마다 1일씩 늘어난다. 최대 25일이다.' },
+
+  { id:'q19', stage:2, type:'blank',
+    text:'1년 미만 근로자는 1개월 개근할 때마다 연차 {}일이 생기고, 최대 {}일까지 쌓인다.',
+    chips:['1','11','15','25'],
+    answers:['1','11'],
+    why:'1년 이상이면 15일이고, 최초 1년을 넘긴 뒤 2년마다 1일씩 늘어 최대 25일이 된다.' },
+
+  { id:'q20', stage:2, type:'choice',
+    case:'상시 근로자 10명인 사업장이다. 이 사업장 통상근로자의 소정근로시간도 1일 7시간이고, 이 근로자도 하루 7시간씩 일하기로 계약했다. 어느 날 이 근로자가 9시간을 일했다.',
+    text:'연장 가산수당이 붙는 시간은?',
+    options:['5시간','2시간','1시간','0시간'],
+    answer:2,
+    why:'이 사업장 통상근로자도 7시간이라 이 근로자는 단시간근로자가 아니다. 7시간을 넘긴 1시간은 가산이 없는 법내 연장이고, 8시간을 넘긴 1시간에만 50%가 붙는다. 9 − 8 = 1시간.' },
+
+  { id:'q21', stage:2, type:'ox',
+    text:'휴게시간은 근로시간에 포함되어 임금이 나간다.',
+    answer:false,
+    why:'휴게시간은 지시·감독 없이 자유롭게 쉬는 시간이라 근로시간과 임금에 들어가지 않는다.' },
+
+  { id:'q33', stage:2, type:'choice',
+    text:'만 15세 이상 18세 미만 연소근로자의 법정근로시간은?',
+    options:['1일 7시간 · 1주 35시간','1일 8시간 · 1주 40시간','1일 7시간 · 1주 40시간','1일 8시간 · 1주 35시간'],
+    answer:0,
+    why:'연소근로자는 1일 7시간·1주 35시간이 법정근로시간이다(제69조). 합의하면 1일 1시간·1주 5시간까지만 연장할 수 있고, 밤 10시~오전 6시 야간근로와 휴일근로는 본인 동의와 고용노동부장관의 인가가 있어야 한다.' },
+
+  { id:'q34', stage:2, type:'choice',
+    case:'시급 10,000원인 근로자가 1주 20시간을 일하고, 그 주의 소정근로일을 모두 채웠다.',
+    text:'이 주의 주휴수당은?',
+    options:['40,000원','80,000원','20,000원','0원'],
+    answer:0,
+    why:'주휴수당 = 1주 소정근로시간 ÷ 40 × 8 × 시급. 20 ÷ 40 × 8 = 4시간분이라 4 × 10,000 = 40,000원이다.' },
+
+  { id:'q35', stage:2, type:'ox',
+    text:'휴일근로가 8시간을 넘으면, 8시간을 넘는 시간에는 통상임금의 100%를 가산한다.',
+    answer:true,
+    why:'휴일근로는 8시간 이내 50%, 8시간 초과분 100%를 가산한다(제56조). 시급 10,000원이면 8시간까지는 시간당 15,000원, 넘는 시간은 20,000원이다.' },
+
+  /* ---------- 3단계 · 해고 · 퇴직금 · 종합 ---------- */
+  { id:'q22', stage:3, type:'ox',
+    text:'해고는 문자나 메신저로 알려도 효력이 있다.',
+    answer:false,
+    why:'말로만 통보한 해고는 무효다. 원칙적으로 사유와 시기를 적은 서면(종이 문서 등)으로 통지해야 효력이 생긴다. 문자·카톡은 서면으로 인정되지 않는 것이 판례의 태도이고, 이메일도 사유·시기가 구체적으로 적혀 있고 수신을 확인한 경우에만 예외적으로 인정된다.' },
+
+  { id:'q23', stage:3, type:'blank',
+    text:'상시 근로자 5인 이상 사업장에서 해고하려면 정당한 이유가 있어야 하고, {}일 전에 예고하거나 30일분 이상의 통상임금을 줘야 하며, 사유와 시기를 서면으로 통지해야 한다.',
+    chips:['30','14','3','60'],
+    answers:['30'],
+    why:'정당한 이유(제23조)나 사유·시기를 적은 서면 통지(제27조)가 없으면 해고는 무효다. 반면 해고예고(제26조)를 하지 않아도 해고 자체는 유효하고, 30일분 이상의 해고예고수당을 주면 된다. 해고예고는 5인 미만 사업장에도 적용된다.' },
+
+  { id:'q24', stage:3, type:'choice',
+    text:'해고예고를 하지 않았을 때 줘야 하는 돈의 기준은?',
+    options:['30일분의 통상임금','30일분의 평균임금','14일분의 통상임금','1년분의 평균임금'],
+    answer:0,
+    why:'가산수당·해고예고수당은 통상임금, 퇴직금은 평균임금이 기초다.' },
+
+  { id:'q25', stage:3, type:'choice',
+    case:'1주 20시간씩 1년 6개월을 일하고 그만뒀다.',
+    text:'퇴직금은?',
+    options:['30일분의 평균임금','45일분의 평균임금','45일분의 통상임금','나오지 않는다'],
+    answer:1,
+    why:'계속근로 1년 이상 + 1주 15시간 이상이면 퇴직금이 나온다. 1년에 30일분이니 1.5년은 45일분(평균임금).' },
+
+  { id:'q26', stage:3, type:'blank',
+    text:'퇴직금은 퇴직한 날부터 {}일 이내에 지급해야 한다.',
+    chips:['14','30','7','60'],
+    answers:['14'],
+    why:'14일 이내가 원칙이다. 당사자 합의로 늘릴 수는 있다.' },
+
+  { id:'q27', stage:3, type:'ox',
+    text:'상시 근로자 5인 이상 사업장에서, 계속근로 3개월 미만이면 해고예고를 하지 않아도 되지만 서면 통지는 필요하다.',
+    answer:true,
+    why:'예고만 면제된다. 정당한 이유와 서면 통지(5인 이상)는 그대로 필요하다.' },
+
+  { id:'q28', stage:3, type:'match',
+    text:'근로관계가 끝나는 네 가지 방법과 설명을 짝지어 보세요.',
+    pairs:[['자진사직','근로자가 스스로'],['권고사직','권하고 받아들임'],['해고','회사가 일방적으로'],['계약기간 만료','종료일에 자동으로']],
+    why:'누가 끝내느냐로 갈린다. 해고만 절차(이유·예고·서면)를 갖춘다.' },
+
+  { id:'q29', stage:3, type:'ox',
+    text:'상시 근로자 5인 미만 사업장에는 퇴직금 규정이 적용되지 않는다.',
+    answer:false,
+    why:'퇴직금은 5인 미만에도 적용된다. 1년 이상 · 1주 15시간 이상이면 받는다.' },
+
+  { id:'q30', stage:3, type:'choice',
+    text:'‘통상임금’에 대한 설명으로 옳은 것은?',
+    options:['정해진 근로에 대해 정기적·일률적으로 지급하기로 정한 임금','매달 똑같이 지급되어야만 인정되므로, 지급액이 달라지면 통상임금에서 빠진다','산정 사유가 생긴 날 이전 3개월의 임금으로 계산한 임금','퇴직금과 휴업수당의 기초가 되는 임금'],
+    answer:0,
+    why:'통상임금은 정해진 근로에 대해 정기적·일률적으로 지급하기로 정한 임금이고, 연장·야간·휴일 가산수당과 해고예고수당의 기준이 된다. 2024년 12월 대법원 전원합의체 판결로 ‘매달 똑같이 지급되어야 한다’는 고정성 요건은 폐기되어, 지급액이 조금씩 달라져도 정기성·일률성이 있으면 통상임금에 들어간다. 산정 사유가 생긴 날 이전 3개월의 임금으로 계산하고 퇴직금·휴업수당의 기초가 되는 것은 평균임금이다. 평균임금이 통상임금보다 적으면 통상임금으로 계산한다.' },
+
+  { id:'q31', stage:3, type:'blank',
+    text:'주 15시간 미만인 초단시간 근로자에게는 주휴일·연차와 함께 {}도 적용되지 않는다.',
+    chips:['퇴직금','휴게시간','해고예고','최저임금'],
+    answers:['퇴직금'],
+    why:'주휴·연차·퇴직금 셋이 함께 빠진다. 휴게·해고예고·최저임금은 그대로 적용된다.' },
+
+  { id:'q36', stage:3, type:'blank',
+    text:'해고가 부당하다고 생각되면, 상시 근로자 5인 이상 사업장에서는 해고일로부터 {}개월 이내에 {}에 구제를 신청할 수 있다.',
+    chips:['3','노동위원회','6','법원'],
+    answers:['3','노동위원회'],
+    why:'부당해고 구제신청은 해고일부터 3개월 이내에 노동위원회에 한다(제28조). 이 기간이 지나면 신청할 수 없고, 5인 미만 사업장에는 이 제도가 적용되지 않는다.' }
+];
+
+var STAGES = [
+  { n:1, title:'법 · 계약 · 임금', short:'법·계약', sub:'근로자성 · 5인 기준 · 2년 규칙 · 최저임금' },
+  { n:2, title:'근로시간 · 휴게 · 휴일 · 연차', short:'근로시간', sub:'8·40시간, 가산수당, 주휴수당, 연차' },
+  { n:3, title:'해고 · 퇴직금 · 종합', short:'해고·퇴직', sub:'이유·예고·서면, 통상임금과 평균임금' }
+];
+var TYPE_LABEL = { ox:'O / X', choice:'4지선다', blank:'빈칸 채우기', match:'짝짓기' };
+var LEVELS = ['첫 출근','계약서 확인','임금 명세','근로시간 계산','연차 설계','해고 절차','성직 한 바퀴'];
+var DAYS = ['일','월','화','수','목','금','토'];
+var DAILY_STAGE = 8;   /* 오늘의 퀘스트: 고른 단계에서 8문항 */
+var DAILY_WRONG = 2;   /* + 오답 노트에서 최대 2문항 */
+
+var byId = {};
+Q.forEach(function(q){ byId[q.id] = q; });
+
+/* ============================================================
+   2. 저장소 — 탭/행동이 있을 때만 쓴다
+   ============================================================ */
+/* 연티 클래스룸 안에서 열리면 로그인한 학생 계정으로 기록을 저장한다.
+   기기에는 계정별로 따로 보관하고(yt_quest_<계정id>), 서버(quest_state)에 함께 올린다.
+   서버 저장이 안 되는 상황에서도 기기 저장만으로 동작한다. */
+var MEM = {}, UID = '', EMAIL = '', SB = null, syncTimer = null, EMBED = false;
+try { EMBED = window.parent && window.parent !== window; if(EMBED && window.parent.__SB) SB = window.parent.__SB; } catch(e){ EMBED = false; }
+function lsKey(){ return 'yt_quest_' + (UID || 'local'); }
+function memLoadLocal(){ try { MEM = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ MEM = {}; } }
+function memSaveLocal(){
+  try {
+    MEM._ts = String(Date.now());
+    localStorage.setItem(lsKey(), JSON.stringify(MEM));
+    localStorage.setItem('yt_quest_sum_' + (UID || 'local'), JSON.stringify(summary()));
+  } catch(e){}
+}
+function summary(){
+  return { streak: parseInt(MEM.sq_streak || '0', 10) || 0, last_done: MEM.sq_last_day || '',
+           xp: parseInt(MEM.sq_xp || '0', 10) || 0, freeze_wk: MEM.sq_freeze_wk || '',
+           solved: Object.keys(MEM).filter(function(k){ return k.indexOf('sq_ok_') === 0 && MEM[k] === '1'; }).length };
+}
+function queueSync(){ if(!SB || !UID) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushNow, 1200); }
+function pushNow(){
+  if(!SB || !UID) return;
+  clearTimeout(syncTimer); syncTimer = null;
+  var sm = summary();
+  try {
+    SB.from('quest_state').upsert({ student_id: UID, student_email: EMAIL, data: MEM,
+      streak: sm.streak, xp: sm.xp, solved: sm.solved, last_done: sm.last_done || null,
+      updated_at: new Date().toISOString() }, { onConflict: 'student_id' })
+      .then(function(r){ if(r && r.error) console.warn('quest sync', r.error.message); });
+  } catch(e){ console.warn('quest sync', e); }
+}
+var S = {
+  get:function(k, fb){ return Object.prototype.hasOwnProperty.call(MEM, k) ? MEM[k] : fb; },
+  set:function(k, v){ MEM[k] = String(v); memSaveLocal(); queueSync(); },
+  del:function(k){ delete MEM[k]; memSaveLocal(); queueSync(); }
+};
+
+var state = { xp:0, streak:0, lastDay:'', dailyN:0, wrong:[], stage:1, muted:false };
+
+function loadState(){
+  state.xp = Math.max(0, parseInt(S.get('sq_xp','0'), 10) || 0);
+  state.streak = Math.max(0, parseInt(S.get('sq_streak','0'), 10) || 0);
+  state.dailyN = Math.max(0, parseInt(S.get('sq_daily_n','0'), 10) || 0);
+  state.lastDay = S.get('sq_last_day','');
+  state.stage = Math.min(3, Math.max(1, parseInt(S.get('sq_stage','1'), 10) || 1));
+  state.muted = S.get('sq_muted','0') === '1';
+  state.wrong = S.get('sq_wrong_ids','').split(',')
+    .map(function(s){ return s.trim(); })
+    .filter(function(id){ return !!byId[id]; });
+}
+
+function saveWrong(){
+  var list = [];
+  state.wrong.forEach(function(id){ if(list.indexOf(id) < 0) list.push(id); });
+  state.wrong = list;
+  S.set('sq_wrong_ids', list.join(','));
+}
+
+/* 틀린 날짜를 함께 적어 둔다 — 같은 날 다시 맞혀도 오답 노트에서 지우지 않기 위해 */
+function markWrong(id){
+  if(state.wrong.indexOf(id) < 0){ state.wrong.push(id); saveWrong(); }
+  S.set('sq_wd_' + id, today());
+}
+function wrongDay(id){ return S.get('sq_wd_' + id, ''); }
+function canClearWrong(id){ return wrongDay(id) !== today(); }
+function clearWrong(id){
+  var i = state.wrong.indexOf(id);
+  if(i >= 0){ state.wrong.splice(i,1); saveWrong(); }
+  S.del('sq_wd_' + id);
+}
+
+/* ============================================================
+   3. 날짜 · 난수
+   ============================================================ */
+function pad2(n){ return n < 10 ? '0' + n : '' + n; }
+function ymd(d){ return d.getFullYear() + '-' + pad2(d.getMonth()+1) + '-' + pad2(d.getDate()); }
+function today(){ return ymd(new Date()); }
+function addDays(s, n){
+  var p = s.split('-');
+  var d = new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10));
+  d.setDate(d.getDate() + n);
+  return ymd(d);
+}
+function weekdayOf(s){
+  var p = s.split('-');
+  return new Date(parseInt(p[0],10), parseInt(p[1],10) - 1, parseInt(p[2],10)).getDay();
+}
+function fmtDate(s){
+  var p = s.split('-');
+  return parseInt(p[1],10) + '.' + p[2] + ' (' + DAYS[weekdayOf(s)] + ')';
+}
+
+function hashStr(str){
+  var h = 2166136261;
+  for(var i=0;i<str.length;i++){ h ^= str.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return h >>> 0;
+}
+function makeRng(seed){
+  var t = seed >>> 0;
+  return function(){
+    t += 0x6D2B79F5;
+    var x = t;
+    x = Math.imul(x ^ (x >>> 15), x | 1);
+    x ^= x + Math.imul(x ^ (x >>> 7), x | 61);
+    return ((x ^ (x >>> 14)) >>> 0) / 4294967296;
+  };
+}
+function shuffle(arr, rnd){
+  for(var i=arr.length-1;i>0;i--){
+    var j = Math.floor(rnd() * (i+1));
+    var tmp = arr[i]; arr[i] = arr[j]; arr[j] = tmp;
+  }
+  return arr;
+}
+
+/* ============================================================
+   4. 화면 요소
+   ============================================================ */
+function $(id){ return document.getElementById(id); }
+
+var scrHub = $('scr-hub'), scrQuiz = $('scr-quiz'), scrResult = $('scr-result');
+var elStreakN = $('streak-n');
+var elTicketDay = $('ticket-day');
+var elTicketTitle = $('ticket-title');
+var elTicketDesc = $('ticket-desc');
+var elTicketLeft = $('ticket-left');
+var elSeal = $('seal'), elSealN = $('seal-n'), elSealT = $('seal-t');
+var elBtnDaily = $('btn-daily');
+var elLvN = $('lv-n'), elLvTitle = $('lv-title'), elLvXp = $('lv-xp');
+var elMeter = $('meter-fill'), elLvNext = $('lv-next'), elLvSolved = $('lv-solved');
+var elStamps = $('stamps'), elPath = $('path');
+var elReview = $('btn-review'), elReviewSub = $('review-sub'), elReviewGo = $('review-go');
+var elFootN = $('foot-n');
+var elMute = $('btn-mute');
+
+var elType = $('q-type'), elRetry = $('q-retry'), elCombo = $('q-combo');
+var elCase = $('q-case'), elText = $('q-text'), elArea = $('q-area');
+var elCount = $('q-count'), elBar = $('bar-fill');
+var elFoot = $('quiz-foot'), elCheck = $('btn-check');
+var elSheet = $('sheet'), elScrim = $('scrim');
+var elSheetTitle = $('sheet-title'), elSheetXp = $('sheet-xp');
+var elSheetAns = $('sheet-ans'), elSheetWhy = $('sheet-why'), elSheetNote = $('sheet-note');
+var elSheetBtn = $('sheet-btn'), elSheetAlt = $('sheet-alt');
+
+var elStampSeal = $('stamp-seal'), elStampDate = $('stamp-date');
+var elResultTitle = $('result-title'), elResultSub = $('result-sub');
+var elRFirst = $('r-first'), elRXp = $('r-xp'), elRCombo = $('r-combo'), elRStreak = $('r-streak');
+var elResultNote = $('result-note'), elReview2 = $('btn-review2');
+
+/* ============================================================
+   5. 사운드 (AudioContext 있을 때만 · 음소거 상태면 조용히)
+   ============================================================ */
+var actx = null;
+function beep(ok){
+  if(state.muted) return;
+  try {
+    var AC = window.AudioContext || window.webkitAudioContext;
+    if(!AC) return;
+    if(!actx) actx = new AC();
+    if(actx.state === 'suspended' && actx.resume) actx.resume();
+    var o = actx.createOscillator(), g = actx.createGain();
+    o.type = 'sine';
+    o.frequency.value = ok ? 760 : 208;
+    g.gain.setValueAtTime(0.05, actx.currentTime);
+    g.gain.exponentialRampToValueAtTime(0.0001, actx.currentTime + 0.18);
+    o.connect(g); g.connect(actx.destination);
+    o.start(); o.stop(actx.currentTime + 0.2);
+  } catch(e){}
+}
+
+function renderMute(){
+  elMute.classList.toggle('off', state.muted);
+  elMute.setAttribute('aria-pressed', state.muted ? 'true' : 'false');
+  elMute.setAttribute('aria-label', state.muted ? '소리 켜기' : '소리 끄기');
+}
+
+/* ============================================================
+   6. 홈 렌더
+   ============================================================ */
+/* 스트릭 방어권: 한 주(월~일)에 한 번, 하루를 빠져도 연속 기록이 이어진다 */
+function weekStart(d){ return addDays(d, -((weekdayOf(d) + 6) % 7)); }
+function freezeLeft(){ return S.get('sq_freeze_wk', '') !== weekStart(today()); }
+function liveStreak(){
+  var t = today();
+  if(state.lastDay === t || state.lastDay === addDays(t, -1)) return state.streak;
+  if(state.lastDay === addDays(t, -2) && freezeLeft()) return state.streak;
+  return 0;
+}
+function renderFreeze(){
+  var el = document.getElementById('frz-note');
+  if(!el) return;
+  el.textContent = freezeLeft()
+    ? '스트릭 방어권 1개 보유 · 하루 빠져도 연속 기록이 유지돼요 (매주 월요일 충전)'
+    : '이번 주 방어권은 사용했어요 · 월요일에 다시 충전돼요';
+}
+
+function doneToday(){ return S.get('sq_done_' + today(), '0') === '1'; }
+
+function solvedCount(){ return Q.filter(function(q){ return S.get('sq_ok_' + q.id, '0') === '1'; }).length; }
+
+function stageQuestions(n){
+  return Q.filter(function(q){ return q.stage === n; });
+}
+
+function renderStamps(box){
+  if(!box) return;
+  box.innerHTML = '';
+  var t = today();
+  for(var i=6;i>=0;i--){
+    var d = addDays(t, -i);
+    var dv = S.get('sq_done_' + d, '0');
+    var on = dv === '1', frz = dv === 'F';
+    var cell = document.createElement('div');
+    cell.className = 'stamp-cell' + (i === 0 ? ' is-today' : '');
+    cell.innerHTML =
+      '<span class="stamp-w">' + DAYS[weekdayOf(d)] + '</span>' +
+      '<span class="stamp-dot' + (on ? ' on' : '') + (frz ? ' frz' : '') + '"' + (frz ? ' title="방어권 사용"' : '') + '>' + (on ? '✓' : (frz ? '방' : '')) + '</span>' +
+      '<span class="stamp-day mono">' + (i === 0 ? '오늘' : parseInt(d.slice(8),10)) + '</span>';
+    box.appendChild(cell);
+  }
+}
+
+function renderPath(){
+  elPath.innerHTML = '';
+  STAGES.forEach(function(s){
+    var qs = stageQuestions(s.n);
+    var ok = qs.filter(function(q){ return S.get('sq_ok_' + q.id, '0') === '1'; }).length;
+    var isNow = (s.n === state.stage);
+    var li = document.createElement('li');
+    li.className = 'path-item';
+    li.innerHTML =
+      '<button type="button" class="path-btn">' +
+        '<span class="node' + (ok === qs.length ? ' done' : '') + (isNow ? ' now' : '') + '">' + (ok === qs.length ? '✓' : s.n) + '</span>' +
+        '<span class="path-body">' +
+          '<span class="path-title">' + s.title + '</span>' +
+          '<span class="path-sub">' + s.sub + '</span>' +
+        '</span>' +
+        '<span class="path-meta">' +
+          '<span class="path-count mono">' + ok + '/' + qs.length + '</span>' +
+          (isNow ? '<span class="path-now">진도 중</span>' : '<span class="path-go">연습 →</span>') +
+        '</span>' +
+      '</button>';
+    li.querySelector('button').addEventListener('click', function(){
+      var ids = qs.map(function(q){ return q.id; });
+      startSession(shuffle(ids, Math.random), 'stage', s.n);
+    });
+    elPath.appendChild(li);
+  });
+}
+
+function renderStagePick(){
+  Array.prototype.forEach.call(document.querySelectorAll('.sp'), function(b){
+    var on = (parseInt(b.getAttribute('data-stage'), 10) === state.stage);
+    b.classList.toggle('on', on);
+    b.setAttribute('aria-selected', on ? 'true' : 'false');
+  });
+}
+
+function renderHub(){
+  renderFreeze();
+  var t = today();
+  var st = liveStreak();
+  elStreakN.innerHTML = st + '<small>일</small>';
+
+  var plan = pickDaily();
+  var nTotal = plan.length;
+  var stageN = Math.min(DAILY_STAGE, nTotal);
+  var extra = nTotal - stageN;
+
+  var done = doneToday();
+  var s = STAGES[state.stage - 1];
+  elTicketDay.textContent = fmtDate(t);
+  elSeal.classList.toggle('done', done);
+  elSealN.textContent = done ? '✓' : String(nTotal);
+  elSealT.textContent = done ? '완료' : '문제';
+  elTicketLeft.textContent = String(nTotal);
+
+  if(done){
+    elTicketTitle.textContent = '오늘 몫은 끝냈어요';
+    elTicketDesc.textContent = '스탬프는 이미 받았어요 · 추가 연습은 +5 XP씩 쌓여요';
+    elBtnDaily.textContent = '한 판 더 풀기';
+  } else {
+    elTicketTitle.textContent = '오늘의 ' + nTotal + '문제';
+    elTicketDesc.textContent = s.n + '단계 ' + s.title + ' ' + stageN + '문제' +
+      (extra ? ' + 오답 복습 ' + extra + '문제' : '');
+    elBtnDaily.textContent = '오늘의 퀘스트 시작';
+  }
+
+  var lv = Math.floor(state.xp / 100) + 1;
+  var rest = state.xp % 100;
+  elLvN.textContent = lv;
+  elLvTitle.textContent = LEVELS[Math.min(lv - 1, LEVELS.length - 1)];
+  elLvXp.textContent = state.xp + ' XP';
+  elMeter.style.width = rest + '%';
+  elLvNext.innerHTML = '다음 레벨까지 <b class="mono">' + (100 - rest) + '</b> XP';
+  elLvSolved.textContent = solvedCount() + '/' + Q.length + ' 정답';
+  elFootN.textContent = Q.length;
+
+  renderStamps(elStamps);
+  renderPath();
+  renderStagePick();
+  renderMute();
+
+  var n = state.wrong.length;
+  elReviewSub.textContent = n ? ('틀린 ' + n + '문제만 모아 풀기 · 다음 날 다시 맞히면 사라져요') : '아직 틀린 문제가 없어요';
+  elReviewGo.textContent = n ? '복습 →' : '비어 있음';
+  if(n){ elReview.removeAttribute('disabled'); elReview.classList.remove('off'); }
+  else { elReview.setAttribute('disabled','disabled'); elReview.classList.add('off'); }
+}
+
+/* ============================================================
+   7. 오늘의 퀘스트 뽑기 — 고른 진도 단계 8문항 + 오답 최대 2문항
+   ============================================================ */
+function pickDaily(){
+  var stage = state.stage;
+  var rnd = makeRng(hashStr('sq-' + today() + '-' + stage + '-' + state.dailyN));
+
+  var wrongIds = state.wrong.slice();
+  shuffle(wrongIds, rnd);
+  var extras = wrongIds.slice(0, DAILY_WRONG);
+
+  var pool = Q.filter(function(q){ return q.stage === stage; })
+    .map(function(q){ return q.id; })
+    .filter(function(id){ return extras.indexOf(id) < 0; });
+  shuffle(pool, rnd);
+
+  var stagePicks = [];
+  var cap = {};
+  extras.forEach(function(id){ var ty = byId[id].type; cap[ty] = (cap[ty] || 0) + 1; });
+
+  /* 유형을 골고루 섞어 뽑는다(같은 유형만 몰리지 않게) */
+  var groups = {};
+  pool.forEach(function(id){
+    var ty = byId[id].type;
+    if(!groups[ty]) groups[ty] = [];
+    groups[ty].push(id);
+  });
+  var typeOrder = Object.keys(groups);
+  shuffle(typeOrder, rnd);
+
+  var round = 0;
+  while(stagePicks.length < DAILY_STAGE && round < 12){
+    var added = false;
+    for(var ti=0; ti<typeOrder.length && stagePicks.length<DAILY_STAGE; ti++){
+      var ty2 = typeOrder[ti];
+      if(round >= groups[ty2].length) continue;
+      if((cap[ty2] || 0) >= 4) continue;   /* 같은 유형은 오답까지 합쳐 최대 4문항 */
+      stagePicks.push(groups[ty2][round]);
+      cap[ty2] = (cap[ty2] || 0) + 1;
+      added = true;
+    }
+    if(!added) break;
+    round++;
+  }
+
+  var ids = extras.concat(stagePicks);
+  shuffle(ids, rnd);
+  return ids;
+}
+
+/* ============================================================
+   8. 세션
+   ============================================================ */
+var session = null;
+var current = null;
+var sel = null;
+var fills = null;
+var answered = false;
+var matchLeft = null;
+var matchRight = null;
+var matchDone = null;
+
+function show(name){
+  scrHub.hidden = (name !== 'hub');
+  scrQuiz.hidden = (name !== 'quiz');
+  scrResult.hidden = (name !== 'result');
+  window.scrollTo(0, 0);
+}
+
+function startSession(ids, kind, stageNo){
+  if(!ids || !ids.length) return;
+  session = {
+    kind: kind,
+    isReplay: (kind === 'daily') ? doneToday() : false,   /* 오늘 스탬프를 이미 받은 뒤 시작한 재도전 판 */
+    stage: stageNo || state.stage,
+    queue: ids.map(function(id){ return { id:id, retry:false }; }),
+    target: ids.length,
+    correct: 0,
+    firstCorrect: 0,
+    resolved: 0,
+    xp: 0,
+    combo: 0,
+    maxCombo: 0,
+    retried: 0
+  };
+  show('quiz');
+  nextQuestion();
+}
+
+function nextQuestion(){
+  if(!session) return;
+  if(!session.queue.length){ finish(); return; }
+  var item = session.queue.shift();
+  current = { q: byId[item.id], retry: item.retry, mistake:false, optOrder:null, answerPos:null };
+  if(item.retry) session.retried++;
+  answered = false;
+  sel = null;
+  fills = null;
+  matchLeft = null;
+  matchRight = null;
+  renderQuiz();
+}
+
+function updateHead(){
+  var n = Math.min(session.resolved, session.target);
+  elCount.textContent = n + ' / ' + session.target;
+  elBar.style.width = (n / session.target * 100) + '%';
+  elCombo.hidden = session.combo < 2;
+  elCombo.textContent = '콤보 ×' + session.combo;
+}
+
+function renderQuiz(){
+  var q = current.q;
+  elType.textContent = TYPE_LABEL[q.type];
+  elRetry.hidden = !current.retry;
+  updateHead();
+
+  elCase.hidden = !q.case;
+  elCase.textContent = q.case || '';
+  elText.innerHTML = '';
+  elArea.innerHTML = '';
+
+  elCheck.textContent = '확인';
+  elCheck.disabled = true;
+  elFoot.hidden = (q.type === 'match');
+
+  if(q.type === 'ox') renderOX(q);
+  else if(q.type === 'choice') renderChoice(q);
+  else if(q.type === 'blank') renderBlank(q);
+  else renderMatch(q);
+}
+
+function renderOX(q){
+  elText.textContent = q.text;
+  var wrap = document.createElement('div');
+  wrap.className = 'ox';
+  [['O', true], ['X', false]].forEach(function(pair){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'oxbtn';
+    b.textContent = pair[0];
+    b.addEventListener('click', function(){
+      if(answered) return;
+      sel = pair[1];
+      var all = wrap.querySelectorAll('.oxbtn');
+      for(var i=0;i<all.length;i++) all[i].classList.remove('sel');
+      b.classList.add('sel');
+      elCheck.disabled = false;
+    });
+    wrap.appendChild(b);
+  });
+  elArea.appendChild(wrap);
+}
+
+function renderChoice(q){
+  elText.textContent = q.text;
+
+  var order = q.options.map(function(_, i){ return i; });
+  shuffle(order, Math.random);
+  current.optOrder = order;
+  current.answerPos = order.indexOf(q.answer);
+
+  var wrap = document.createElement('div');
+  wrap.className = 'opts';
+  order.forEach(function(orig, pos){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'opt';
+    b.innerHTML = '<span class="mark">' + (pos + 1) + '</span><span>' + esc(q.options[orig]) + '</span>';
+    b.addEventListener('click', function(){
+      if(answered) return;
+      sel = pos;
+      var all = wrap.querySelectorAll('.opt');
+      for(var i=0;i<all.length;i++) all[i].classList.remove('sel');
+      b.classList.add('sel');
+      elCheck.disabled = false;
+    });
+    wrap.appendChild(b);
+  });
+  elArea.appendChild(wrap);
+}
+
+function esc(s){
+  return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+}
+
+function renderBlank(q){
+  var parts = q.text.split('{}');
+  var html = '';
+  parts.forEach(function(p, i){
+    html += esc(p);
+    if(i < parts.length - 1){
+      html += '<button type="button" class="blank" data-i="' + i + '">&nbsp;</button>';
+    }
+  });
+  elText.innerHTML = html;
+  fills = new Array(parts.length - 1);
+  for(var i=0;i<fills.length;i++) fills[i] = null;
+
+  var chips = document.createElement('div');
+  chips.className = 'chips';
+  var chipVals = q.chips.slice();
+  shuffle(chipVals, Math.random);
+  chipVals.forEach(function(v){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'chip';
+    b.textContent = v;
+    b.setAttribute('data-v', v);
+    b.addEventListener('click', function(){ tapChip(v, chips); });
+    chips.appendChild(b);
+  });
+  elArea.appendChild(chips);
+
+  var hint = document.createElement('p');
+  hint.className = 'chip-hint';
+  hint.textContent = '보기에서 골라 빈칸을 채우세요. 빈칸을 누르면 다시 비워집니다.';
+  elArea.appendChild(hint);
+
+  var blanks = elText.querySelectorAll('.blank');
+  for(var j=0;j<blanks.length;j++){
+    (function(btn){
+      btn.addEventListener('click', function(){
+        if(answered) return;
+        var idx = parseInt(btn.getAttribute('data-i'), 10);
+        if(fills[idx]){
+          fills[idx] = null;
+          refreshBlanks(chips);
+        }
+      });
+    })(blanks[j]);
+  }
+  refreshBlanks(chips);
+}
+
+function tapChip(v, chips){
+  if(answered) return;
+  for(var i=0;i<fills.length;i++){
+    if(fills[i] === null){ fills[i] = v; break; }
+  }
+  refreshBlanks(chips);
+}
+
+function refreshBlanks(chips){
+  var blanks = elText.querySelectorAll('.blank');
+  for(var i=0;i<blanks.length;i++){
+    if(i < fills.length && fills[i]){
+      blanks[i].textContent = fills[i];
+      blanks[i].classList.add('filled');
+    } else {
+      blanks[i].textContent = '\u00A0';
+      blanks[i].classList.remove('filled');
+    }
+  }
+  var used = {};
+  fills.forEach(function(v){ if(v) used[v] = true; });
+  var all = chips.querySelectorAll('.chip');
+  for(var k=0;k<all.length;k++){
+    var val = all[k].getAttribute('data-v');
+    if(used[val]) all[k].classList.add('used');
+    else all[k].classList.remove('used');
+  }
+  elCheck.disabled = !(fills.length && fills.every(function(v){ return v !== null; }));
+}
+
+/* 짝짓기 — 왼쪽·오른쪽 어느 쪽을 먼저 눌러도 되게 */
+function renderMatch(q){
+  elText.textContent = q.text;
+  var wrap = document.createElement('div');
+  wrap.className = 'match';
+  var left = document.createElement('div');
+  left.className = 'mcol';
+  var right = document.createElement('div');
+  right.className = 'mcol';
+
+  var order = q.pairs.map(function(_, i){ return i; });
+  shuffle(order, makeRng(hashStr(q.id)));
+  matchDone = {};
+  matchLeft = null;
+  matchRight = null;
+
+  var leftBtns = [], rightBtns = [];
+
+  q.pairs.forEach(function(pair, i){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mitem';
+    b.textContent = pair[0];
+    b.addEventListener('click', function(){
+      if(answered || matchDone[i]) return;
+      if(matchLeft === i){ matchLeft = null; b.classList.remove('pick'); return; }
+      if(matchRight !== null){
+        leftBtns.forEach(function(x, xi){ x.classList.toggle('pick', xi === i); });
+        matchLeft = i;
+        tryPair(i, order[matchRight]);
+        return;
+      }
+      matchLeft = i;
+      leftBtns.forEach(function(x, xi){ x.classList.toggle('pick', xi === i); });
+      rightBtns.forEach(function(x){ x.classList.remove('pick'); });
+    });
+    leftBtns.push(b);
+    left.appendChild(b);
+  });
+
+  order.forEach(function(pairIdx){
+    var b = document.createElement('button');
+    b.type = 'button';
+    b.className = 'mitem';
+    b.textContent = q.pairs[pairIdx][1];
+    b.addEventListener('click', function(){
+      if(answered || matchDone[pairIdx]) return;
+      var rightPos = order.indexOf(pairIdx);
+      if(matchRight === rightPos){ matchRight = null; b.classList.remove('pick'); return; }
+      if(matchLeft === null){
+        matchRight = rightPos;
+        rightBtns.forEach(function(x, xi){ x.classList.toggle('pick', xi === rightPos); });
+        return;
+      }
+      tryPair(matchLeft, pairIdx);
+    });
+    rightBtns.push(b);
+    right.appendChild(b);
+  });
+
+  wrap.appendChild(left);
+  wrap.appendChild(right);
+  elArea.appendChild(wrap);
+
+  var hint = document.createElement('p');
+  hint.className = 'match-hint';
+  hint.textContent = '용어와 뜻을 차례로 눌러 짝지으세요. 어느 쪽을 먼저 눌러도 됩니다.';
+  elArea.appendChild(hint);
+
+  function shake(el){
+    el.classList.remove('wrong');
+    void el.offsetWidth;
+    el.classList.add('wrong');
+    setTimeout(function(){ el.classList.remove('wrong'); }, 380);
+  }
+
+  function tryPair(li, ri){
+    if(li === ri){
+      matchDone[li] = true;
+      leftBtns[li].classList.remove('pick');
+      leftBtns[li].classList.add('matched');
+      rightBtns[order.indexOf(ri)].classList.remove('pick');
+      rightBtns[order.indexOf(ri)].classList.add('matched');
+      leftBtns[li].disabled = true;
+      rightBtns[order.indexOf(ri)].disabled = true;
+      matchLeft = null;
+      matchRight = null;
+      if(Object.keys(matchDone).length === q.pairs.length){
+        resolve(!current.mistake);
+      }
+    } else {
+      current.mistake = true;          /* 한 번이라도 틀리면 이 문항은 오답 집계 */
+      shake(leftBtns[li]);
+      shake(rightBtns[order.indexOf(ri)]);
+      matchLeft = null;
+      matchRight = null;
+      leftBtns.forEach(function(x){ x.classList.remove('pick'); });
+      rightBtns.forEach(function(x){ x.classList.remove('pick'); });
+    }
+  }
+}
+
+/* ============================================================
+   9. 채점
+   ============================================================ */
+function reveal(q, ok){
+  if(q.type === 'ox'){
+    var btns = elArea.querySelectorAll('.oxbtn');
+    var ansIdx = q.answer ? 0 : 1;
+    var selIdx = (sel === true) ? 0 : 1;
+    if(btns[ansIdx]) btns[ansIdx].classList.add('ok');
+    if(!ok && btns[selIdx]) btns[selIdx].classList.add('no');
+    for(var i=0;i<btns.length;i++) btns[i].disabled = true;
+  } else if(q.type === 'choice'){
+    var opts = elArea.querySelectorAll('.opt');
+    for(var j=0;j<opts.length;j++){
+      var mk = opts[j].querySelector('.mark');
+      if(j === current.answerPos){ opts[j].classList.add('ok'); if(mk) mk.textContent = '✓'; }
+      if(!ok && j === sel){ opts[j].classList.add('no'); if(mk) mk.textContent = '✕'; }
+      opts[j].disabled = true;
+    }
+  } else if(q.type === 'blank'){
+    elCheck.disabled = true;
+    var chips = elArea.querySelectorAll('.chip');
+    for(var k=0;k<chips.length;k++){
+      var v = chips[k].getAttribute('data-v');
+      var isAns = (q.answers.indexOf(v) >= 0);
+      var pickedWrong = (!ok && fills.indexOf(v) >= 0 && !isAns);
+      if(isAns){
+        chips[k].classList.add('ok');
+        chips[k].appendChild(flag('✓'));
+      } else if(pickedWrong){
+        chips[k].classList.add('no');
+        chips[k].appendChild(flag('✕'));
+      }
+      chips[k].disabled = true;
+    }
+  }
+}
+
+function flag(txt){
+  var s = document.createElement('span');
+  s.className = 'chip-ic';
+  s.textContent = txt;
+  return s;
+}
+
+function checkAnswer(){
+  if(answered || !current) return;
+  var q = current.q;
+  var ok = false;
+
+  if(q.type === 'blank'){
+    if(!fills || fills.some(function(v){ return v === null; })) return;
+    ok = q.answers.every(function(a, i){ return fills[i] === a; });
+  } else if(q.type === 'ox'){
+    if(sel === null) return;
+    ok = (sel === q.answer);
+  } else {
+    if(sel === null) return;
+    ok = (sel === current.answerPos);
+  }
+
+  reveal(q, ok);
+  resolve(ok);
+}
+
+function answerText(q){
+  if(q.type === 'ox') return q.answer ? 'O' : 'X';
+  if(q.type === 'choice'){
+    var pos = (current && current.q === q && current.answerPos !== null) ? current.answerPos : q.answer;
+    return (pos + 1) + '번 ' + q.options[q.answer];
+  }
+  if(q.type === 'blank') return q.answers.join(' · ');
+  if(q.type === 'match') return q.pairs.map(function(p){ return p[0] + ' ↔ ' + p[1]; }).join(', ');
+  return '';
+}
+
+function resolve(ok){
+  answered = true;
+  var q = current.q;
+  var firstTry = (!current.retry && !current.mistake);
+  var gain = 0;
+
+  if(ok){
+    session.correct++;
+    if(firstTry) session.firstCorrect++;
+    session.combo++;
+    if(session.combo > session.maxCombo) session.maxCombo = session.combo;
+    gain = session.isReplay ? 5 : (10 + Math.min(session.combo - 1, 5) * 2);
+    session.xp += gain;
+    state.xp += gain;
+    S.set('sq_xp', state.xp);
+    S.set('sq_ok_' + q.id, '1');
+    if(state.wrong.indexOf(q.id) >= 0 && canClearWrong(q.id)) clearWrong(q.id);
+    beep(true);
+  } else {
+    session.combo = 0;
+    markWrong(q.id);
+    beep(false);
+  }
+
+  session.resolved++;
+  updateHead();
+
+  if(ok){
+    openSheet({
+      kind:'ok',
+      title:'정답!',
+      xp:'+' + gain + ' XP',
+      why:q.why,
+      note: session.isReplay ? '' : (session.combo >= 3 ? ('콤보 ×' + session.combo + ' — 이 기세로 계속') : ''),
+      noteMint:true,
+      btn:'계속',
+      action: nextQuestion
+    });
+  } else {
+    openSheet({
+      kind:'no',
+      title:'한 번 더!',
+      ans:'정답: ' + answerText(q),
+      why:q.why,
+      note:'이 문제는 이번 판 맨 뒤에서 다시 나와요. 오답 노트는 다음 날 다시 맞혀야 지워져요.',
+      btn:'다음 문제',
+      action: function(){
+        session.queue.push({ id:q.id, retry:true });
+        nextQuestion();
+      }
+    });
+  }
+}
+
+/* ============================================================
+   10. 피드백 시트
+   ============================================================ */
+var sheetAction = null;
+var altAction = null;
+
+function openSheet(spec){
+  elSheet.classList.remove('ok','no','plain');
+  elSheet.classList.add(spec.kind || 'plain');
+  elSheetTitle.textContent = spec.title || '';
+  elSheetXp.hidden = !spec.xp;
+  elSheetXp.textContent = spec.xp || '';
+  elSheetAns.hidden = !spec.ans;
+  elSheetAns.textContent = spec.ans || '';
+  elSheetWhy.hidden = !spec.why;
+  elSheetWhy.textContent = spec.why || '';
+  elSheetNote.hidden = !spec.note;
+  elSheetNote.textContent = spec.note || '';
+  elSheetNote.classList.toggle('mint', spec.noteMint === true);
+  elSheetBtn.textContent = spec.btn || '계속';
+  sheetAction = spec.action || null;
+  elSheetAlt.hidden = !spec.alt;
+  elSheetAlt.textContent = spec.alt || '';
+  altAction = spec.altAction || null;
+
+  elSheet.hidden = false;
+  elScrim.hidden = false;
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      elSheet.classList.add('on');
+      elScrim.classList.add('on');
+    });
+  });
+}
+
+function closeSheet(){
+  elSheet.classList.remove('on');
+  elScrim.classList.remove('on');
+  setTimeout(function(){
+    if(!elSheet.classList.contains('on')){
+      elSheet.hidden = true;
+      elScrim.hidden = true;
+    }
+  }, 320);
+}
+
+elSheetBtn.addEventListener('click', function(){
+  var fn = sheetAction;
+  closeSheet();
+  if(fn) fn();
+});
+elSheetAlt.addEventListener('click', function(){
+  var fn = altAction;
+  closeSheet();
+  if(fn) fn();
+});
+elScrim.addEventListener('click', function(){ /* 배경 탭으로는 닫지 않는다 */ });
+
+/* ============================================================
+   11. 결과
+   ============================================================ */
+function finish(){
+  var done = (session.kind === 'daily');
+
+  if(done){
+    var t = today();
+    if(state.lastDay === t){
+      /* 이미 오늘 완료 — 연속일 그대로 */
+    } else if(state.lastDay === addDays(t, -1)){
+      state.streak = state.streak + 1;
+    } else if(state.lastDay === addDays(t, -2) && freezeLeft()){
+      /* 어제 하루 빠짐 → 방어권으로 연속 유지 */
+      state.streak = state.streak + 1;
+      S.set('sq_freeze_wk', weekStart(t));
+      S.set('sq_done_' + addDays(t, -1), 'F');
+    } else {
+      state.streak = 1;
+    }
+    state.lastDay = t;
+    S.set('sq_streak', state.streak);
+    S.set('sq_last_day', t);
+    S.set('sq_done_' + t, '1');
+    state.dailyN = state.dailyN + 1;
+    S.set('sq_daily_n', state.dailyN);
+  }
+
+  renderResult(done);
+  show('result');
+  burstConfetti();
+}
+
+function renderResult(done){
+  var t = today();
+  elStampDate.textContent = fmtDate(t);
+  elStampSeal.classList.toggle('mint', done);
+
+  if(done && session.isReplay){
+    elResultTitle.textContent = '한 판 더 완료';
+    elResultSub.textContent = '첫 시도에 ' + session.firstCorrect + '/' + session.target + '문제 정답. 스탬프는 이미 받았으니 XP만 +5씩 쌓였어요.';
+  } else if(done){
+    elResultTitle.textContent = '퀘스트 클리어';
+    elResultSub.textContent = '첫 시도에 ' + session.firstCorrect + '/' + session.target + '문제를 맞혔어요' +
+      (session.firstCorrect === session.target ? '. 오늘 몫 완벽!' : '. 틀린 문제는 맨 뒤에서 한 번 더 나왔어요.');
+  } else if(session.kind === 'stage'){
+    elResultTitle.textContent = session.stage + '단계 연습 완료';
+    elResultSub.textContent = '첫 시도에 ' + session.firstCorrect + '/' + session.target + '문제 정답. 스탬프는 오늘의 퀘스트에서만 붙어요.';
+  } else {
+    elResultTitle.textContent = '복습 완료';
+    elResultSub.textContent = '틀렸던 ' + session.target + '문제를 다시 확인했어요 · 첫 시도 ' + session.firstCorrect + '/' + session.target;
+  }
+
+  elRFirst.textContent = session.firstCorrect + '/' + session.target;
+  elRXp.textContent = '+' + session.xp;
+  elRCombo.textContent = session.maxCombo;
+  elRStreak.textContent = liveStreak();
+
+  renderStamps($('stamps-result'));
+
+  var n = state.wrong.length;
+  if(n === 0){
+    elResultNote.textContent = '오답 노트가 비었어요. 오늘 몫 끝!';
+  } else {
+    elResultNote.textContent = '오답 노트에 ' + n + '문제가 남아 있어요. 다음 날 다시 맞히면 그때 지워져요.';
+  }
+
+  var showReview = (n > 0 && session.kind !== 'review');
+  elReview2.hidden = !showReview;
+
+  /* 도장 애니메이션 다시 재생 */
+  elStampSeal.style.animation = 'none';
+  void elStampSeal.offsetWidth;
+  elStampSeal.style.animation = '';
+}
+
+function burstConfetti(){
+  var box = $('confetti');
+  box.innerHTML = '';
+  var colors = ['var(--coral)','var(--mint)','#F2C14E','var(--navy)'];
+  for(var i=0;i<18;i++){
+    var s = document.createElement('i');
+    s.style.left = (Math.random() * 100) + '%';
+    s.style.background = colors[i % colors.length];
+    s.style.animationDelay = (Math.random() * 0.55) + 's';
+    s.style.animationDuration = (1.5 + Math.random() * 1.0) + 's';
+    box.appendChild(s);
+  }
+  setTimeout(function(){ box.innerHTML = ''; }, 3200);
+}
+
+/* ============================================================
+   11-1. 테스트 모드 — ?test=1 일 때만 버튼이 보이고, 눌렀을 때만 저장한다
+   ============================================================ */
+var elTestBtn = $('btn-test'), elTestScrim = $('t-scrim'), elTestDrawer = $('t-drawer');
+var elTestClose = $('t-close'), elTestNow = $('t-now'), elTestToast = $('t-toast');
+var testToastTimer = null;
+
+function dropKeys(prefix){
+  Object.keys(MEM).forEach(function(k){ if(k.indexOf(prefix) === 0) delete MEM[k]; });
+  memSaveLocal(); queueSync();
+}
+
+function setDoneDays(days){
+  dropKeys('sq_done_');
+  days.forEach(function(d){ S.set('sq_done_' + d, '1'); });
+}
+
+var TEST_PRESETS = {
+  reset:function(){
+    dropKeys('sq_done_');
+    dropKeys('sq_ok_');
+    dropKeys('sq_wd_');
+    ['sq_xp','sq_streak','sq_last_day','sq_wrong_ids','sq_daily_n'].forEach(function(k){
+      try{ localStorage.removeItem(k); } catch(e){}
+    });
+    state.stage = 1;
+    S.set('sq_stage', 1);
+    return '처음 상태로 돌렸어요';
+  },
+  streak3:function(){
+    var t = today();
+    setDoneDays([addDays(t,-1), addDays(t,-2), addDays(t,-3)]);
+    S.set('sq_streak', '3');
+    S.set('sq_last_day', addDays(t,-1));
+    return '어제까지 3일 연속 — 오늘 풀면 4일째예요';
+  },
+  gap:function(){
+    var t = today();
+    setDoneDays([addDays(t,-5), addDays(t,-4), addDays(t,-3), addDays(t,-2)]);
+    S.set('sq_streak', '4');
+    S.set('sq_last_day', addDays(t,-2));
+    return '하루 빠진 상태 — 연속일이 0일로 돌아갔어요';
+  },
+  wrong3:function(){
+    S.set('sq_wrong_ids', 'q04,q14,q22');
+    S.set('sq_wd_q04', addDays(today(), -1));
+    S.set('sq_wd_q14', addDays(today(), -1));
+    S.set('sq_wd_q22', today());
+    return '오답 3개를 쌓았어요 (q04 · q14 · q22)';
+  },
+  stage2:function(){
+    S.set('sq_stage', '2');
+    return '진도 2단계로 바꿨어요 — 오늘의 퀘스트가 2단계에서 나와요';
+  },
+  xp:function(){
+    var cur = Math.max(0, parseInt(S.get('sq_xp','0'), 10) || 0);
+    S.set('sq_xp', cur + 100);
+    return '+100 XP — 이제 ' + (cur + 100) + ' XP';
+  }
+};
+
+function testNowLine(){
+  if(!elTestNow) return;
+  elTestNow.innerHTML =
+    '<span>진도 <b class="mono">' + state.stage + '</b>단계</span>' +
+    '<span>연속 <b class="mono">' + liveStreak() + '</b>일</span>' +
+    '<span><b class="mono">' + state.xp + '</b> XP</span>' +
+    '<span>오답 <b class="mono">' + state.wrong.length + '</b></span>';
+}
+
+function showTestToast(msg){
+  if(!elTestToast) return;
+  elTestToast.textContent = msg;
+  elTestToast.hidden = false;
+  requestAnimationFrame(function(){ elTestToast.classList.add('on'); });
+  clearTimeout(testToastTimer);
+  testToastTimer = setTimeout(function(){
+    elTestToast.classList.remove('on');
+    setTimeout(function(){
+      if(!elTestToast.classList.contains('on')) elTestToast.hidden = true;
+    }, 260);
+  }, 1800);
+}
+
+function openTestDrawer(){
+  testNowLine();
+  elTestDrawer.hidden = false;
+  elTestScrim.hidden = false;
+  elTestBtn.setAttribute('aria-expanded', 'true');
+  requestAnimationFrame(function(){
+    requestAnimationFrame(function(){
+      elTestDrawer.classList.add('on');
+      elTestScrim.classList.add('on');
+    });
+  });
+}
+
+function closeTestDrawer(){
+  elTestDrawer.classList.remove('on');
+  elTestScrim.classList.remove('on');
+  elTestBtn.setAttribute('aria-expanded', 'false');
+  setTimeout(function(){
+    if(!elTestDrawer.classList.contains('on')){
+      elTestDrawer.hidden = true;
+      elTestScrim.hidden = true;
+    }
+  }, 320);
+}
+
+function applyTestPreset(key){
+  var fn = TEST_PRESETS[key];
+  if(!fn) return;
+  var msg = fn();
+  session = null;
+  loadState();
+  renderHub();
+  show('hub');
+  closeTestDrawer();
+  showTestToast(msg);
+}
+
+elTestBtn.addEventListener('click', function(){
+  if(elTestDrawer.classList.contains('on')) closeTestDrawer();
+  else openTestDrawer();
+});
+elTestClose.addEventListener('click', closeTestDrawer);
+elTestScrim.addEventListener('click', closeTestDrawer);
+
+Array.prototype.forEach.call(document.querySelectorAll('[data-test]'), function(btn){
+  btn.addEventListener('click', function(){
+    applyTestPreset(btn.getAttribute('data-test'));
+  });
+});
+
+/* ============================================================
+   12. 이벤트
+   ============================================================ */
+elBtnDaily.addEventListener('click', function(){
+  startSession(pickDaily(), 'daily', state.stage);
+});
+
+elReview.addEventListener('click', function(){
+  if(!state.wrong.length) return;
+  startSession(shuffle(state.wrong.slice(0, 12), Math.random), 'review');
+});
+
+elReview2.addEventListener('click', function(){
+  if(!state.wrong.length) return;
+  startSession(shuffle(state.wrong.slice(0, 12), Math.random), 'review');
+});
+
+$('btn-home').addEventListener('click', function(){
+  session = null;
+  renderHub();
+  show('hub');
+});
+
+elCheck.addEventListener('click', checkAnswer);
+
+$('btn-quit').addEventListener('click', function(){
+  openSheet({
+    kind:'plain',
+    title:'그만둘까요?',
+    why:'지금까지 맞힌 문제는 그대로 저장돼요. 이번 판은 처음부터 다시 시작해요.',
+    btn:'그만두기',
+    action:function(){ session = null; renderHub(); show('hub'); },
+    alt:'계속 풀기',
+    altAction:function(){ /* 시트만 닫기 */ }
+  });
+});
+
+Array.prototype.forEach.call(document.querySelectorAll('.sp'), function(b){
+  b.addEventListener('click', function(){
+    var n = parseInt(b.getAttribute('data-stage'), 10) || 1;
+    if(n === state.stage) return;
+    state.stage = n;
+    S.set('sq_stage', n);
+    renderHub();
+  });
+});
+
+elMute.addEventListener('click', function(){
+  state.muted = !state.muted;
+  S.set('sq_muted', state.muted ? '1' : '0');
+  renderMute();
+});
+
+/* ============================================================
+   13. 시작 — 읽기만 한다(저장 안 함)
+   ============================================================ */
+var testMode = /(^|[?&])test=1(&|$)/.test(location.search || '') || /(^|[#&])test=1(&|$)/.test(location.hash || '');
+if(testMode) elTestBtn.hidden = false;
+
+function boot(){ loadState(); renderHub(); show('hub'); }
+
+var elClose = document.getElementById('btn-close');
+if(EMBED && elClose){
+  elClose.hidden = false;
+  elClose.addEventListener('click', function(){
+    pushNow();
+    try { window.parent.postMessage({ type:'quest-close' }, location.origin); } catch(e){}
+  });
+}
+window.addEventListener('pagehide', function(){ if(syncTimer) pushNow(); });
+document.addEventListener('visibilitychange', function(){ if(document.hidden && syncTimer) pushNow(); });
+
+if(SB){
+  SB.auth.getSession().then(function(r){
+    var ses = r && r.data && r.data.session;
+    if(ses && ses.user){ UID = ses.user.id; EMAIL = (ses.user.email || '').toLowerCase(); }
+    memLoadLocal();
+    if(!UID){ boot(); return; }
+    return SB.from('quest_state').select('data').eq('student_id', UID).maybeSingle().then(function(q){
+      var remote = q && q.data && q.data.data;
+      if(remote && typeof remote === 'object'){
+        /* 더 최근에 저장된 쪽을 쓴다(다른 기기에서 푼 기록 이어받기) */
+        if((parseInt(remote._ts || '0', 10) || 0) >= (parseInt(MEM._ts || '0', 10) || 0)){ MEM = remote; try { localStorage.setItem(lsKey(), JSON.stringify(MEM)); } catch(e){} }
+        else queueSync();
+      } else if(Object.keys(MEM).length){ queueSync(); }
+      boot();
+    });
+  }).catch(function(e){ console.warn('quest boot', e); memLoadLocal(); boot(); });
+} else {
+  memLoadLocal();
+  boot();
+}
+
+})();
+</script>
+</body>
+</html>
