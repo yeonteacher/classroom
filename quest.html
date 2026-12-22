@@ -118,6 +118,7 @@ button{font:inherit;color:inherit}
 }
 .icon-btn svg{width:19px;height:19px;display:block}
 .icon-btn[hidden]{display:none}
+.sp.locked{opacity:.45;cursor:default}
 .frz-note{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);opacity:.8}
 .stamp-dot.frz{border-style:dashed}
 .icon-btn .slash{display:none}
@@ -810,7 +811,7 @@ var Q = [
       '틀리다. 근로계약서에 적혀 있어도 법보다 낮으면 무효다'
     ],
     answer:0,
-    why:'5인 미만에서는 연차·가산수당·해고 제한 규정이 빠진다. 다만 해고예고·휴게·주휴일은 그대로 적용된다. 1주 15시간은 5인 이상 사업장에서 주휴·연차를 가르는 선이고, 법보다 낮은 약속이 무효가 되는 것도 그 부분에 법이 적용될 때의 이야기다.' },
+    why:'5인 미만에서는 연차·가산수당·해고 제한 규정이 빠진다. 다만 해고예고·휴게·주휴일은 그대로 적용된다. 1주 15시간은 주휴(모든 사업장)와 연차(5인 이상 사업장)를 가르는 선이고, 법보다 낮은 약속이 무효가 되는 것도 그 부분에 법이 적용될 때의 이야기다.' },
 
   { id:'q05', stage:1, type:'ox',
     text:'기간제 근로자는 계약을 여러 번 갱신하지 않았다면, 총 2년을 넘겨도 무기계약이 되지 않는다.',
@@ -936,7 +937,7 @@ var Q = [
 
   /* ---------- 3단계 · 해고 · 퇴직금 · 종합 ---------- */
   { id:'q22', stage:3, type:'ox',
-    text:'해고는 문자나 메신저로 알려도 효력이 있다.',
+    text:'상시 근로자 5인 이상 사업장에서, 해고는 문자나 메신저로 알려도 효력이 있다.',
     answer:false,
     why:'말로만 통보한 해고는 무효다. 원칙적으로 사유와 시기를 적은 서면(종이 문서 등)으로 통지해야 효력이 생긴다. 문자·카톡은 서면으로 인정되지 않는 것이 판례의 태도이고, 이메일도 사유·시기가 구체적으로 적혀 있고 수신을 확인한 경우에만 예외적으로 인정된다.' },
 
@@ -1007,8 +1008,14 @@ var STAGES = [
 var TYPE_LABEL = { ox:'O / X', choice:'4지선다', blank:'빈칸 채우기', match:'짝짓기' };
 var LEVELS = ['첫 출근','계약서 확인','임금 명세','근로시간 계산','연차 설계','해고 절차','성직 한 바퀴'];
 var DAYS = ['일','월','화','수','목','금','토'];
-var DAILY_STAGE = 8;   /* 오늘의 퀘스트: 고른 단계에서 8문항 */
-var DAILY_WRONG = 2;   /* + 오답 노트에서 최대 2문항 */
+var DAILY_TOTAL = 5;   /* 오늘의 퀘스트: 모두 5문항 */
+var DAILY_WRONG = 2;   /* 그중 오답 노트에서 최대 2문항, 나머지는 고른 단계에서(안 푼 문제 먼저) */
+var XP_PER_LV = 300;   /* 레벨 하나에 필요한 XP — 하루 50~80 XP 기준 4~6일 */
+/* 단계가 열리는 날짜(수업 진도). 빈 값이면 처음부터 열림. 수업 일정이 바뀌면 여기만 고친다. */
+var STAGE_OPEN = { 1:'', 2:'2027-01-14', 3:'2027-01-21' };
+var TESTM = /(^|[?&])test=1(&|$)/.test(location.search || '') || /(^|[#&])test=1(&|$)/.test(location.hash || '');
+var REVIEW = false;   /* 검수용 기기(?quest=1 로 연 기기)는 모든 단계가 열린다 */
+try { REVIEW = localStorage.getItem('yt_quest_on') === '1'; } catch(e){}
 
 var byId = {};
 Q.forEach(function(q){ byId[q.id] = q; });
@@ -1021,6 +1028,7 @@ Q.forEach(function(q){ byId[q.id] = q; });
    서버 저장이 안 되는 상황에서도 기기 저장만으로 동작한다. */
 var MEM = {}, UID = '', EMAIL = '', SB = null, syncTimer = null, EMBED = false;
 try { EMBED = window.parent && window.parent !== window; if(EMBED && window.parent.__SB) SB = window.parent.__SB; } catch(e){ EMBED = false; }
+if(!EMBED && !TESTM){ try { location.replace('/'); } catch(e){} return; }   /* 강의실 안에서만 열린다 */
 function lsKey(){ return 'yt_quest_' + (UID || 'local'); }
 function memLoadLocal(){ try { MEM = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ MEM = {}; } }
 function memSaveLocal(){
@@ -1065,6 +1073,7 @@ function loadState(){
   state.wrong = S.get('sq_wrong_ids','').split(',')
     .map(function(s){ return s.trim(); })
     .filter(function(id){ return !!byId[id]; });
+  while(state.stage > 1 && !stageOpen(state.stage)) state.stage--;
 }
 
 function saveWrong(){
@@ -1198,6 +1207,15 @@ function renderMute(){
 /* 스트릭 방어권: 한 주(월~일)에 한 번, 하루를 빠져도 연속 기록이 이어진다 */
 function weekStart(d){ return addDays(d, -((weekdayOf(d) + 6) % 7)); }
 function freezeLeft(){ return S.get('sq_freeze_wk', '') !== weekStart(today()); }
+function stageOpen(n){
+  if(TESTM || REVIEW) return true;
+  var d = STAGE_OPEN[n];
+  return !d || today() >= d;
+}
+function openLabel(n){
+  var d = STAGE_OPEN[n] || '';
+  return d ? (parseInt(d.slice(5,7),10) + '.' + parseInt(d.slice(8),10) + ' 열림') : '잠김';
+}
 function liveStreak(){
   var t = today();
   if(state.lastDay === t || state.lastDay === addDays(t, -1)) return state.streak;
@@ -1244,6 +1262,7 @@ function renderPath(){
     var qs = stageQuestions(s.n);
     var ok = qs.filter(function(q){ return S.get('sq_ok_' + q.id, '0') === '1'; }).length;
     var isNow = (s.n === state.stage);
+    var open = stageOpen(s.n);
     var li = document.createElement('li');
     li.className = 'path-item';
     li.innerHTML =
@@ -1255,10 +1274,12 @@ function renderPath(){
         '</span>' +
         '<span class="path-meta">' +
           '<span class="path-count mono">' + ok + '/' + qs.length + '</span>' +
-          (isNow ? '<span class="path-now">진도 중</span>' : '<span class="path-go">연습 →</span>') +
+          (!open ? '<span class="path-go">' + openLabel(s.n) + '</span>' : (isNow ? '<span class="path-now">진도 중</span>' : '<span class="path-go">연습 →</span>')) +
         '</span>' +
       '</button>';
+    if(!open){ li.querySelector('button').disabled = true; li.style.opacity = '.5'; }
     li.querySelector('button').addEventListener('click', function(){
+      if(!open) return;
       var ids = qs.map(function(q){ return q.id; });
       startSession(shuffle(ids, Math.random), 'stage', s.n);
     });
@@ -1269,6 +1290,12 @@ function renderPath(){
 function renderStagePick(){
   Array.prototype.forEach.call(document.querySelectorAll('.sp'), function(b){
     var on = (parseInt(b.getAttribute('data-stage'), 10) === state.stage);
+    var n = parseInt(b.getAttribute('data-stage'), 10);
+    var open = stageOpen(n);
+    b.disabled = !open;
+    b.classList.toggle('locked', !open);
+    var lab = b.querySelector('.sp-t');
+    if(lab) lab.textContent = open ? STAGES[n - 1].short : openLabel(n);
     b.classList.toggle('on', on);
     b.setAttribute('aria-selected', on ? 'true' : 'false');
   });
@@ -1282,8 +1309,8 @@ function renderHub(){
 
   var plan = pickDaily();
   var nTotal = plan.length;
-  var stageN = Math.min(DAILY_STAGE, nTotal);
-  var extra = nTotal - stageN;
+  var extra = Math.min(pickDaily.extraN || 0, nTotal);
+  var stageN = nTotal - extra;
 
   var done = doneToday();
   var s = STAGES[state.stage - 1];
@@ -1304,13 +1331,13 @@ function renderHub(){
     elBtnDaily.textContent = '오늘의 퀘스트 시작';
   }
 
-  var lv = Math.floor(state.xp / 100) + 1;
-  var rest = state.xp % 100;
+  var lv = Math.floor(state.xp / XP_PER_LV) + 1;
+  var rest = state.xp % XP_PER_LV;
   elLvN.textContent = lv;
   elLvTitle.textContent = LEVELS[Math.min(lv - 1, LEVELS.length - 1)];
   elLvXp.textContent = state.xp + ' XP';
   elMeter.style.width = rest + '%';
-  elLvNext.innerHTML = '다음 레벨까지 <b class="mono">' + (100 - rest) + '</b> XP';
+  elLvNext.innerHTML = '다음 레벨까지 <b class="mono">' + (XP_PER_LV - rest) + '</b> XP';
   elLvSolved.textContent = solvedCount() + '/' + Q.length + ' 정답';
   elFootN.textContent = Q.length;
 
@@ -1341,6 +1368,14 @@ function pickDaily(){
     .map(function(q){ return q.id; })
     .filter(function(id){ return extras.indexOf(id) < 0; });
   shuffle(pool, rnd);
+  /* 아직 맞힌 적 없는 문제를 앞에 둔다(섞인 순서는 유지) */
+  var fresh = pool.filter(function(id){ return S.get('sq_ok_' + id, '0') !== '1'; });
+  var seen = pool.filter(function(id){ return S.get('sq_ok_' + id, '0') === '1'; });
+  pool = fresh.concat(seen);
+  var NEED0 = Math.max(1, DAILY_TOTAL - extras.length);
+  if(fresh.length >= NEED0) pool = fresh;   /* 안 푼 문제가 충분하면 그 안에서만 뽑는다 */
+  var NEED = Math.max(1, DAILY_TOTAL - extras.length);
+  pickDaily.extraN = extras.length;
 
   var stagePicks = [];
   var cap = {};
@@ -1357,9 +1392,9 @@ function pickDaily(){
   shuffle(typeOrder, rnd);
 
   var round = 0;
-  while(stagePicks.length < DAILY_STAGE && round < 12){
+  while(stagePicks.length < NEED && round < 12){
     var added = false;
-    for(var ti=0; ti<typeOrder.length && stagePicks.length<DAILY_STAGE; ti++){
+    for(var ti=0; ti<typeOrder.length && stagePicks.length<NEED; ti++){
       var ty2 = typeOrder[ti];
       if(round >= groups[ty2].length) continue;
       if((cap[ty2] || 0) >= 4) continue;   /* 같은 유형은 오답까지 합쳐 최대 4문항 */
@@ -2162,7 +2197,7 @@ elMute.addEventListener('click', function(){
 /* ============================================================
    13. 시작 — 읽기만 한다(저장 안 함)
    ============================================================ */
-var testMode = /(^|[?&])test=1(&|$)/.test(location.search || '') || /(^|[#&])test=1(&|$)/.test(location.hash || '');
+var testMode = TESTM;
 if(testMode) elTestBtn.hidden = false;
 
 function boot(){ loadState(); renderHub(); show('hub'); }
@@ -2172,7 +2207,7 @@ if(EMBED && elClose){
   elClose.hidden = false;
   elClose.addEventListener('click', function(){
     pushNow();
-    try { window.parent.postMessage({ type:'quest-close' }, location.origin); } catch(e){}
+    try { window.parent.postMessage({ type:'quest-close', sum: summary() }, location.origin); } catch(e){}
   });
 }
 window.addEventListener('pagehide', function(){ if(syncTimer) pushNow(); });
