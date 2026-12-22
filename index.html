@@ -894,6 +894,12 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
 .back{min-height:44px;padding-right:10px}
 .dm-input .dm-file,.dm-input .dm-emoji{width:44px;height:44px}
 @media (max-width:639px){.dm-input .dm-file,.dm-input .dm-emoji{width:42px;height:42px}}
+.lbl-guest,.nav-enr{display:none}
+body.is-guest .lbl-guest,body.is-nonenrolled .lbl-guest{display:inline}
+body.is-guest .lbl-enr,body.is-nonenrolled .lbl-enr{display:none}
+body:not(.is-guest):not(.is-nonenrolled) .tab.nav-enr{display:flex}
+body:not(.is-guest):not(.is-nonenrolled) .side-link.nav-enr{display:flex}
+body:not(.is-guest):not(.is-nonenrolled) .tab.nav-guest{display:none}
 .inapp-bar{position:sticky;top:0;z-index:90;display:flex;flex-wrap:wrap;align-items:center;gap:10px;padding:12px 16px;background:#FFFBEB;border-bottom:1px solid #FDE68A;color:#78350F;font-size:13.5px;line-height:1.55}
 .inapp-bar[hidden]{display:none}
 .inapp-bar p{flex:1 1 220px;margin:0}
@@ -1097,7 +1103,13 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
     </div>
     <nav class="side-nav" aria-label="주 메뉴">
       <button class="side-link on" type="button" data-tab="home">
-        <svg width="18" height="18"><use href="#i-home"/></svg> 내 강의실
+        <svg width="18" height="18"><use href="#i-home"/></svg> <span class="lbl-enr">홈</span><span class="lbl-guest">내 강의실</span>
+      </button>
+      <button class="side-link nav-enr" type="button" data-tab="class">
+        <svg width="18" height="18"><use href="#i-video"/></svg> 수업·자료
+      </button>
+      <button class="side-link nav-enr" type="button" data-tab="hw">
+        <svg width="18" height="18"><use href="#i-check-sq"/></svg> 숙제
       </button>
       <button class="side-link" type="button" data-tab="qna">
         <svg width="18" height="18"><use href="#i-chat"/></svg> 1:1 상담
@@ -1197,14 +1209,14 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
               <h3 style="font-size:14px;font-weight:650;letter-spacing:-.02em">다음 학기 준비</h3>
               <p style="font-size:12.4px;color:var(--muted);margin-top:5px;line-height:1.6">3~6월 개념완성반은 <b style="color:var(--ink-2);font-weight:600">수강신청</b>에서, 2028 성직 5단원 입문편은 <b style="color:var(--ink-2);font-weight:600">교재·N제</b>에서 확인할 수 있어요.</p>
             </div>
-            <button class="btn btn-ghost btn-sm" type="button" data-tab="enroll">수강신청 보기 <svg width="12" height="12"><use href="#i-arrow"/></svg></button>
+            <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn btn-ghost btn-sm" type="button" data-tab="enroll">수강신청 보기 <svg width="12" height="12"><use href="#i-arrow"/></svg></button><button class="btn btn-ghost btn-sm" type="button" data-tab="books">교재·N제 보기 <svg width="12" height="12"><use href="#i-arrow"/></svg></button></div>
           </div>
         </div>
       </section>
 
       <!-- ═══════════ 1-b. 클래스 공간 ═══════════ -->
       <section class="view" data-view="class" aria-labelledby="v1">
-        <button class="back" type="button" data-tab="home"><svg width="13" height="13"><use href="#i-arrow"/></svg> 내 강의실</button>
+        <button class="back" type="button" data-tab="home"><svg width="13" height="13"><use href="#i-arrow"/></svg> 홈</button>
 
         <div class="page-head class-head">
           <h1 id="v1">1~2월 선행반</h1>
@@ -1254,8 +1266,22 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
         </div>
 
         <div class="section">
+          <div class="note note-blue">
+            <svg width="15" height="15"><use href="#i-shield"/></svg>
+            <span><b>자료 이용 안내</b> — 자료는 수강생 본인만 열람할 수 있어요. 외부 공유가 확인되면 수강 자격이 제한될 수 있습니다.</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- ═══════════ 2. 1:1 상담 (DM) + FAQ ═══════════ -->
+      <section class="view" data-view="hw" aria-labelledby="v5">
+        <div class="page-head">
+          <h1 id="v5">숙제</h1>
+          <p class="sub" id="hwSub">숙제를 누르면 문제지를 받고 바로 제출할 수 있어요.</p>
+        </div>
+        <div class="section">
           <div class="section-head">
-            <h2><span class="step">5</span> 숙제 제출</h2>
+            <h2><svg width="17" height="17"><use href="#i-check-sq"/></svg> 이번 주 숙제</h2>
             <span class="sm-hint">사진(JPG·PNG) 또는 PDF로 올려 주세요</span>
           </div>
           <div class="list" id="clsHw"><!-- js --></div>
@@ -1268,15 +1294,8 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
           </div>
         </div>
 
-        <div class="section">
-          <div class="note note-blue">
-            <svg width="15" height="15"><use href="#i-shield"/></svg>
-            <span><b>자료 이용 안내</b> — 자료는 수강생 본인만 열람할 수 있어요. 외부 공유가 확인되면 수강 자격이 제한될 수 있습니다.</span>
-          </div>
-        </div>
       </section>
 
-      <!-- ═══════════ 2. 1:1 상담 (DM) + FAQ ═══════════ -->
       <section class="view" data-view="qna" aria-labelledby="v2">
         <div class="page-head">
           <h1 id="v2">1:1 상담</h1>
@@ -1451,16 +1470,22 @@ h1 .honorific{font-weight:500;font-size:.78em;color:#64748B;letter-spacing:-.005
 
     <nav class="tabbar" role="tablist" aria-label="주 메뉴">
       <button class="tab on" type="button" role="tab" data-tab="home" aria-selected="true" aria-current="page">
-        <svg><use href="#i-home"/></svg> 내 강의실
+        <svg><use href="#i-home"/></svg> <span class="lbl-enr">홈</span><span class="lbl-guest">내 강의실</span>
+      </button>
+      <button class="tab nav-enr" type="button" role="tab" data-tab="class" aria-selected="false">
+        <svg><use href="#i-video"/></svg> 수업·자료
+      </button>
+      <button class="tab nav-enr" type="button" role="tab" data-tab="hw" aria-selected="false">
+        <svg><use href="#i-check-sq"/></svg> 숙제
       </button>
       <button class="tab" type="button" role="tab" data-tab="qna" aria-selected="false">
         <svg><use href="#i-chat"/></svg> 1:1 상담
         <span class="nbadge" data-qna-badge hidden>0</span>
       </button>
-      <button class="tab" type="button" role="tab" data-tab="enroll" aria-selected="false">
+      <button class="tab nav-guest" type="button" role="tab" data-tab="enroll" aria-selected="false">
         <svg><use href="#i-tag"/></svg> 수강신청
       </button>
-      <button class="tab" type="button" role="tab" data-tab="books" aria-selected="false">
+      <button class="tab nav-guest" type="button" role="tab" data-tab="books" aria-selected="false">
         <svg><use href="#i-book"/></svg> 교재·N제
       </button>
     </nav>
@@ -2612,11 +2637,13 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   if (sideAcct) sideAcct.addEventListener("click", openAccount);
 
   /* ══════════ 보기 전환 ══════════ */
-  var VIEW_TITLE = { home: "내 강의실", class: "내 강의실", qna: "1:1 상담", enroll: "수강신청", books: "교재·N제" };
-  var TAB_OF = { home: "home", class: "home", qna: "qna", enroll: "enroll", books: "books" };
+  var VIEW_TITLE = { home: "내 강의실", class: "수업·자료", hw: "숙제", qna: "1:1 상담", enroll: "수강신청", books: "교재·N제" };
+  var TAB_OF = { home: "home", class: "class", hw: "hw", qna: "qna", enroll: "enroll", books: "books" };
   function showView(name) {
     if (!VIEW_TITLE[name]) name = "home";
-    if (name === "class" && !classById(state.classId)) state.classId = (CLASSES[0] || {}).id;
+    if ((name === "class" || name === "hw") && !classById(state.classId)) state.classId = (CLASSES[0] || {}).id;
+    if ((name === "class" || name === "hw") && !classById(state.classId)) name = "home";   // 수강 중인 클래스가 없으면 홈으로
+    if (name === "class" || name === "hw") renderClass();
     state.view = name;
     $$(".view").forEach(function (v) { v.classList.toggle("is-active", v.dataset.view === name); });
     var active = TAB_OF[name];
