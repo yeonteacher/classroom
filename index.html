@@ -3261,7 +3261,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   }
   function openQuest() {
     var layer = $("#questLayer"), fr = $("#questFrame"); if (!layer || !fr) return;
-    fr.src = "/quest.html?v=6";
+    fr.src = "/quest.html?v=7";
     layer.hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -4595,7 +4595,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
       sb.from("push_subscriptions").select("*").order("created_at"),
       sb.from("attendance").select("*").order("joined_at"),
       sb.from("quest_config").select("*").eq("id", 1).maybeSingle(),
-      sb.from("quest_state").select("student_id,student_email,streak,xp,solved,last_done,updated_at")
+      sb.from("quest_state").select("student_id,student_email,streak,xp,solved,last_done,updated_at,data")
     ]).then(function (r) {
       AD.questCfg = (r[15] && r[15].data) || null;
       AD.questErr = (r[15] && r[15].error) ? r[15].error.message : "";
@@ -4974,7 +4974,43 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     [4, 2, "근로시간"], [5, 2, "휴게"], [6, 2, "연장·야간·휴일 가산"], [7, 2, "주휴"], [8, 2, "연차·휴가"],
     [9, 3, "해고"], [10, 3, "퇴직금·통상임금·평균임금"], [11, 3, "종합(5인 미만·초단시간)"]
   ];
+  function questNeedData() {
+    if (window.QUEST || AD._questLoading) return;
+    AD._questLoading = true;
+    var sc = document.createElement("script");
+    sc.src = "/quest-data.js?v=7";
+    sc.onload = function () { AD._questLoading = false; if (AD.tab === "quest") adRender(); };
+    sc.onerror = function () { AD._questLoading = false; };
+    document.head.appendChild(sc);
+  }
+  function questLabel(id) {
+    var q = window.QUEST && window.QUEST.Q.filter(function (x) { return x.id === id; })[0];
+    if (!q) return esc(id);
+    var tn = window.QUEST.TOPIC_OF[id], tp = window.QUEST.TOPICS.filter(function (t) { return t.n === tn; })[0];
+    var txt = ((q.case ? q.case + " " : "") + q.text).replace(/\{\}/g, "( )");
+    return '<b style="font-weight:600">' + esc(id) + '</b> <span class="em">' + esc(tp ? tp.name : "") + '</span><div>' + esc(txt.length > 90 ? txt.slice(0, 90) + "…" : txt) + '</div>';
+  }
+  function questWrongOf(st) {
+    var d = (st && st.data) || {};
+    var ids = String(d.sq_wrong_ids || "").split(",").filter(Boolean);
+    return ids.map(function (id) { return { id: id, n: parseInt(d["sq_wc_" + id] || "1", 10) || 1 }; }).sort(function (a, b) { return b.n - a.n; });
+  }
+  function questTop() {
+    var agg = {};
+    (AD.questStates || []).forEach(function (st) {
+      var d = st.data || {};
+      Object.keys(d).forEach(function (k) {
+        if (k.indexOf("sq_wc_") !== 0) return;
+        var id = k.slice(6), n = parseInt(d[k], 10) || 0;
+        if (!n) return;
+        if (!agg[id]) agg[id] = { id: id, people: 0, total: 0 };
+        agg[id].people++; agg[id].total += n;
+      });
+    });
+    return Object.keys(agg).map(function (k) { return agg[k]; }).sort(function (a, b) { return (b.people - a.people) || (b.total - a.total); }).slice(0, 5);
+  }
   function adQuest() {
+    questNeedData();
     var cur = (AD.questCfg && AD.questCfg.topics) || [];
     var stageName = { 1: "1단계 · 법 · 계약 · 임금", 2: "2단계 · 근로시간 · 휴게 · 휴일 · 연차", 3: "3단계 · 해고 · 퇴직금 · 종합" };
     var boxes = [1, 2, 3].map(function (st) {
@@ -4991,16 +5027,29 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
       var nm = studentNameByEmail(q.student_email) || q.student_email || "—";
       return '<tr><td><b style="font-weight:600">' + esc(nm) + '</b></td><td class="nowrap">' + (q.streak || 0) + '일</td>' +
         '<td class="nowrap">' + esc(q.last_done || "—") + (q.last_done === t0 ? ' <span class="ad-pill on">오늘 완료</span>' : '') + '</td>' +
-        '<td class="nowrap">' + (q.solved || 0) + '문항</td><td class="nowrap">' + (q.xp || 0) + ' XP</td></tr>';
+        '<td class="nowrap">' + (q.solved || 0) + '문항</td><td class="nowrap">' + (q.xp || 0) + ' XP</td>' +
+        '<td>' + (function () {
+          var w = questWrongOf(q);
+          if (!w.length) return '<span class="em">없음</span>';
+          return '<details><summary style="cursor:pointer;min-height:32px">오답 ' + w.length + '개 보기</summary><ol style="margin:8px 0 0;padding-left:18px">' +
+            w.map(function (x) { return '<li style="margin-bottom:8px">' + questLabel(x.id) + '<span class="em">틀린 횟수 ' + x.n + '회</span></li>'; }).join("") + '</ol></details>';
+        })() + '</td></tr>';
     }).join("");
     return '<div class="ad-head"><div><h1>데일리 퀘스트</h1><p>수업이 끝나면 나간 주제에 체크하고 저장하세요. 학생의 오늘의 퀘스트는 체크한 범위 안에서만 나옵니다.</p></div></div>' +
       '<div class="ad-sec"><div class="ad-sec-head"><h2>출제 범위</h2><span class="sm-hint">' + (AD.questCfg && AD.questCfg.updated_at ? "마지막 저장 " + esc(String(AD.questCfg.updated_at).slice(0, 10)) : "아직 저장한 적 없음 · 학생에게는 첫 주제만 나옵니다") + '</span></div><div class="ad-sec-body">' + warn +
       '<form id="adQuestForm">' + boxes +
       '<div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">범위 저장</button>' +
       '<button class="btn btn-ghost btn-sm" type="button" data-act="questall">전체 선택</button></div></form></div></div>' +
+      (function () {
+        var top = questTop();
+        return '<div class="ad-sec"><div class="ad-sec-head"><h2>많이 틀린 문항 TOP 5</h2><span class="sm-hint">수업 첫 5분에 짚어 주세요</span></div>' +
+          '<div class="tbl-wrap"><table class="ad-table"><thead><tr><th>문항</th><th>틀린 학생</th><th>틀린 횟수</th></tr></thead><tbody>' +
+          (top.map(function (x) { return '<tr><td>' + questLabel(x.id) + '</td><td class="nowrap">' + x.people + '명</td><td class="nowrap">' + x.total + '회</td></tr>'; }).join("") ||
+            '<tr><td colspan="3" class="ad-empty">아직 틀린 기록이 없어요.</td></tr>') + '</tbody></table></div></div>';
+      })() +
       '<div class="ad-sec"><div class="ad-sec-head"><h2>학생 현황</h2><span class="sm-hint">' + st.length + '명</span></div>' +
-      '<div class="tbl-wrap"><table class="ad-table"><thead><tr><th>학생</th><th>연속</th><th>마지막 완료</th><th>맞힌 문항</th><th>XP</th></tr></thead><tbody>' +
-      (rowsHtml || '<tr><td colspan="5" class="ad-empty">아직 퀘스트를 푼 학생이 없어요.</td></tr>') + '</tbody></table></div></div>';
+      '<div class="tbl-wrap"><table class="ad-table"><thead><tr><th>학생</th><th>연속</th><th>마지막 완료</th><th>맞힌 문항</th><th>XP</th><th>오답 노트</th></tr></thead><tbody>' +
+      (rowsHtml || '<tr><td colspan="6" class="ad-empty">아직 퀘스트를 푼 학생이 없어요.</td></tr>') + '</tbody></table></div></div>';
   }
 
   function adFaqs() {
