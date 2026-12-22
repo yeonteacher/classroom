@@ -3023,6 +3023,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
           title: c.description || c.name, minutes: c.minutes || 100, no: null, unit: c.short_name || "" };
       }
       if (today && c.meet_url && !today.meet_url) liveObj.url = c.meet_url;
+      if (liveObj.url) liveObj.url = cleanMeetUrl(liveObj.url);
 
       var mats = rows0.materials.filter(function (m) { return m.class_id === c.id; });
       var lib = mats.map(function (m) {
@@ -3102,6 +3103,16 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
       books: rows0.books,
       enrollCount: (rows0.enrollments || []).length
     };
+  }
+
+  /* 붙여 넣을 때 섞인 공백·보이지 않는 문자·덧붙은 글자를 걷어 내고 밋 주소만 남긴다 */
+  function cleanMeetUrl(u) {
+    var v = String(u || "").replace(/[\u200B-\u200F\u202A-\u202E\u2060-\u2069\uFEFF]/g, "").trim();
+    var m = v.match(/meet\.google\.com\/([a-z]{3,4}-[a-z]{4}-[a-z]{3,4})/i);
+    if (m) return "https://meet.google.com/" + m[1].toLowerCase();
+    v = v.split(/\s/)[0];
+    if (v && !/^https?:\/\//i.test(v)) v = "https://" + v;
+    return v;
   }
 
   /* 오늘부터 며칠 뒤인지: " · 내일" / " · 3일 뒤" */
