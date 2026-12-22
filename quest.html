@@ -119,6 +119,20 @@ button{font:inherit;color:inherit}
 .icon-btn svg{width:19px;height:19px;display:block}
 .icon-btn[hidden]{display:none}
 .sp.locked{opacity:.45;cursor:default}
+.calc{display:flex;align-items:center;gap:10px}
+.calc-in{flex:1;min-width:0;height:56px;padding:0 14px;border-radius:14px;border:2px solid var(--line);background:var(--surface);color:var(--ink);font-size:1.35rem;font-weight:700;text-align:right;outline:none}
+.calc-in:focus{border-color:var(--navy)}
+.calc-in.ok{border-color:var(--mint);background:var(--mint-tint)}
+.calc-in.no{border-color:var(--coral);background:var(--coral-tint)}
+.calc-unit{flex:none;font-weight:700;color:var(--ink-2)}
+.sort{display:grid;gap:8px}
+.srow{display:flex;align-items:center;gap:10px;padding:9px 10px 9px 14px;border-radius:14px;border:1.5px solid var(--line);background:var(--surface)}
+.sname{flex:1;min-width:0;font-weight:600;font-size:.93rem;line-height:1.35}
+.sbtns{flex:none;display:flex;gap:6px}
+.sbtn{min-width:62px;height:40px;padding:0 10px;border-radius:10px;border:1.5px solid var(--line);background:var(--surface-2);color:var(--ink-2);font-size:.8rem;font-weight:700;cursor:pointer}
+.sbtn.sel{border-color:var(--navy);background:var(--navy);color:var(--bg)}
+.sbtn.ok{border-color:var(--mint);background:var(--mint);color:#fff}
+.sbtn.no{border-color:var(--coral);background:var(--coral);color:#fff}
 .frz-note{margin:10px 2px 0;font-size:12.5px;line-height:1.5;color:var(--ink-2);opacity:.8}
 .stamp-dot.frz{border-style:dashed}
 .icon-btn .slash{display:none}
@@ -820,7 +834,7 @@ var Q = [
 
   { id:'q06', stage:1, type:'blank',
     text:'2027년에 적용되는 최저임금은 시간급 {}원이다.',
-    chips:['10,700','10,320','2,236,300','9,860'],
+    chips:['10,700','10,320','10,030','9,860'],
     answers:['10,700'],
     why:'월 환산액은 2,236,300원(209시간). 업종과 상관없이 모든 사업장에 같은 금액이 적용된다.' },
 
@@ -883,7 +897,7 @@ var Q = [
 
   { id:'q16', stage:2, type:'blank',
     text:'주휴수당을 받으려면 1주 소정근로시간이 {}시간 이상이고, 그 주의 소정근로일을 {}해야 한다.',
-    chips:['15','개근','12','40','결근'],
+    chips:['15','개근','12','20','80% 이상 출근','지각 없이 출근'],
     answers:['15','개근'],
     why:'둘 중 하나만 빠져도 그 주에는 주휴수당이 나오지 않는다.' },
 
@@ -995,9 +1009,210 @@ var Q = [
 
   { id:'q36', stage:3, type:'blank',
     text:'해고가 부당하다고 생각되면, 상시 근로자 5인 이상 사업장에서는 해고일로부터 {}개월 이내에 {}에 구제를 신청할 수 있다.',
-    chips:['3','노동위원회','6','법원'],
+    chips:['3','노동위원회','1','6','법원','고용노동부'],
     answers:['3','노동위원회'],
-    why:'부당해고 구제신청은 해고일부터 3개월 이내에 노동위원회에 한다(제28조). 이 기간이 지나면 신청할 수 없고, 5인 미만 사업장에는 이 제도가 적용되지 않는다.' }
+    why:'부당해고 구제신청은 해고일부터 3개월 이내에 노동위원회에 한다(제28조). 이 기간이 지나면 신청할 수 없고, 5인 미만 사업장에는 이 제도가 적용되지 않는다.' },
+  /* ---------- 추가 문항(2026.12 검수본) · 1단계 ---------- */
+  { id:'a01', stage:1, type:'ox',
+    text:'근로계약서에 “중간에 그만두면 위약금 100만 원”이라고 적었다면 근로자는 그 돈을 내야 한다.',
+    answer:false,
+    why:'근로계약 불이행에 대한 위약금이나 손해배상액을 미리 정하는 계약은 금지된다(제20조).' },
+  { id:'a02', stage:1, type:'choice',
+    text:'근로계약을 맺을 때 서면에 적어 근로자에게 줘야 하는 내용이 아닌 것은?',
+    options:['임금의 구성·계산·지급 방법','소정근로시간','휴일과 연차 유급휴가','근로자의 가족 관계'],
+    answer:3,
+    why:'임금, 소정근로시간, 휴일, 연차 유급휴가는 서면으로 명시해 교부한다(제17조).' },
+  { id:'a03', stage:1, type:'blank',
+    text:'기간제 근로자는 원칙적으로 {}년을 넘겨 사용할 수 없다.',
+    chips:['2','1','3','5'],
+    answers:['2'],
+    why:'2년을 넘기면 기간의 정함이 없는 근로계약을 맺은 것으로 본다.' },
+  { id:'a04', stage:1, type:'ox',
+    text:'미성년자의 근로계약은 부모가 대신 맺어 줄 수 있다.',
+    answer:false,
+    why:'친권자나 후견인은 미성년자의 근로계약을 대리할 수 없다(제67조). 임금도 미성년자가 직접 청구한다(제68조).' },
+  { id:'a05', stage:1, type:'choice',
+    text:'15세 미만인 사람이 일을 하려면 반드시 있어야 하는 것은?',
+    options:['취직인허증','주민등록증','근로계약 공증서','학교장 추천서'],
+    answer:0,
+    why:'15세 미만은 고용노동부장관이 발급한 취직인허증이 있어야 근로자로 일할 수 있다(제64조).' },
+  { id:'a06', stage:1, type:'ox',
+    text:'18세 미만 근로자를 고용한 사업주는 가족관계 증명서와 친권자(후견인) 동의서를 사업장에 갖춰 두어야 한다.',
+    answer:true,
+    why:'연소자 증명서 비치 의무이다(제66조).' },
+  { id:'a07', stage:1, type:'match',
+    text:'법과 그 역할을 짝지어 보세요.',
+    pairs:[['근로기준법','근로조건의 최저 기준'],['최저임금법','임금의 최저 수준'],['산업안전보건법','산업재해 예방'],['노동조합법','단결·교섭·단체행동 보장']],
+    why:'앞의 셋은 개별적 근로관계법, 노동조합법은 집단적 근로관계법이다.' },
+  { id:'a08', stage:1, type:'match',
+    text:'노동 3권과 뜻을 짝지어 보세요.',
+    pairs:[['단결권','노동조합을 만들고 가입할 권리'],['단체교섭권','근로조건을 사용자와 교섭할 권리'],['단체행동권','파업 등 쟁의행위를 할 권리']],
+    why:'노동 3권은 헌법 제33조가 보장한다.' },
+  { id:'a09', stage:1, type:'choice',
+    case:'사장님이 고등학생 알바의 월급을 부모님 통장으로 보냈다.',
+    text:'어긴 임금 지급 원칙은?',
+    options:['통화불','직접불','전액불','정기불'],
+    answer:1,
+    why:'임금은 근로자 본인에게 직접 준다. 미성년자도 마찬가지다.' },
+  { id:'a10', stage:1, type:'choice',
+    case:'월급을 두 달에 한 번씩 몰아서 준다.',
+    text:'어긴 임금 지급 원칙은?',
+    options:['통화불','직접불','전액불','정기불'],
+    answer:3,
+    why:'임금은 매월 1회 이상 일정한 날짜를 정해 지급한다.' },
+  { id:'a11', stage:1, type:'ox',
+    text:'근로자가 동의했다면 최저임금보다 낮은 시급으로 계약할 수 있다.',
+    answer:false,
+    why:'최저임금에 못 미치는 부분은 무효이고, 최저임금액을 지급하기로 한 것으로 본다.' },
+  { id:'a12', stage:1, type:'blank',
+    text:'밀린 임금을 청구할 수 있는 기간(소멸시효)은 {}년이다.',
+    chips:['3','1','5','10'],
+    answers:['3'],
+    why:'임금채권은 3년간 행사하지 않으면 시효로 소멸한다(제49조).' },
+  { id:'a13', stage:1, type:'choice',
+    text:'상시 근로자 5인 미만 사업장에도 적용되는 것은?',
+    options:['주휴일','연차 유급휴가','연장·야간·휴일 가산수당','부당해고 구제신청'],
+    answer:0,
+    why:'주휴일·휴게·해고예고·퇴직금·최저임금은 5인 미만에도 적용된다.' },
+  /* ---------- 추가 문항 · 2단계 ---------- */
+  { id:'b01', stage:2, type:'choice',
+    case:'상시 근로자 5인 이상 사업장에서, 시급 12,000원인 근로자가 하루 8시간을 일한 뒤 오후 6시부터 8시까지 2시간을 더 일했다.',
+    text:'이 2시간의 임금은?',
+    options:['24,000원','36,000원','48,000원','30,000원'],
+    answer:1,
+    why:'연장근로에는 50%를 가산한다. 12,000 × 1.5 × 2 = 36,000원이다.' },
+  { id:'b02', stage:2, type:'choice',
+    case:'상시 근로자 5인 이상 사업장에서, 시급 10,000원인 근로자가 휴일에 8시간을 일했다.',
+    text:'이 8시간의 임금은?',
+    options:['80,000원','120,000원','160,000원','100,000원'],
+    answer:1,
+    why:'휴일근로 8시간 이내는 50%를 가산한다. 10,000 × 1.5 × 8 = 120,000원이다.' },
+  { id:'b03', stage:2, type:'blank',
+    text:'야간근로는 오후 {}시부터 다음 날 오전 {}시까지의 근로를 말한다.',
+    chips:['10','6','9','5'],
+    answers:['10','6'],
+    why:'이 시간대의 근로에는 통상임금의 50%를 가산한다(5인 이상 사업장).' },
+  { id:'b04', stage:2, type:'ox',
+    text:'당사자가 합의하면 1주 12시간까지 연장근로를 할 수 있다.',
+    answer:true,
+    why:'연장근로의 한도는 1주 12시간이다(제53조).' },
+  { id:'b05', stage:2, type:'choice',
+    text:'1년간 80% 이상 출근한 근로자에게 주는 연차 유급휴가는?',
+    options:['11일','15일','20일','25일'],
+    answer:1,
+    why:'1년 미만은 1개월 개근할 때마다 1일(최대 11일), 1년 이상은 15일이다.' },
+  { id:'b06', stage:2, type:'ox',
+    text:'연차는 근로자가 원하는 날에 주는 것이 원칙이지만, 사업 운영에 막대한 지장이 있으면 사용자가 시기를 바꿀 수 있다.',
+    answer:true,
+    why:'근로자의 시기 지정권과 사용자의 시기 변경권이다(제60조).' },
+  { id:'b07', stage:2, type:'choice',
+    case:'오전 9시에 출근해 오후 6시에 퇴근하고, 점심에 1시간을 쉬었다.',
+    text:'이날의 근로시간은?',
+    options:['9시간','8시간','7시간','10시간'],
+    answer:1,
+    why:'휴게시간은 근로시간에 들어가지 않는다. 9 − 1 = 8시간이다.' },
+  { id:'b08', stage:2, type:'ox',
+    text:'사용자는 근로자에게 1주에 평균 1회 이상의 유급휴일을 줘야 한다.',
+    answer:true,
+    why:'이것이 주휴일이다(제55조). 5인 미만 사업장에도 적용된다.' },
+  { id:'b09', stage:2, type:'match',
+    text:'1주 근로시간의 숫자를 짝지어 보세요.',
+    pairs:[['성인 법정근로시간','40시간'],['연장근로 한도','12시간'],['성인 최장 근로시간','52시간'],['연소근로자 법정근로시간','35시간']],
+    why:'40 + 12 = 52시간이다. 연소근로자는 1일 7시간·1주 35시간이다.' },
+  { id:'b10', stage:2, type:'choice',
+    case:'17세 근로자가 사용자와 합의해 연장근로를 한다.',
+    text:'하루에 일할 수 있는 최대 시간은?',
+    options:['7시간','8시간','9시간','10시간'],
+    answer:1,
+    why:'연소근로자는 1일 7시간이고, 합의하면 1일 1시간까지 연장할 수 있다.' },
+  { id:'b11', stage:2, type:'choice',
+    text:'계속 근로 기간이 3년인 근로자의 연차 유급휴가는?',
+    options:['15일','16일','17일','18일'],
+    answer:1,
+    why:'최초 1년을 넘긴 계속 근로 연수 2년마다 1일을 더한다. 3년이면 15 + 1 = 16일이다.' },
+  { id:'n01', stage:2, type:'calc',
+    case:'시급 10,000원(계산 연습용 가정)인 근로자가 1주 15시간을 일하고, 그 주의 소정근로일을 개근했다.',
+    text:'이 주의 주휴수당은 얼마인가?',
+    answer:30000, unit:'원',
+    why:'주휴수당 = 1주 소정근로시간 ÷ 40 × 8 × 시급. 15 ÷ 40 × 8 = 3시간분이라 3 × 10,000 = 30,000원이다.' },
+  { id:'n02', stage:2, type:'calc',
+    case:'상시 근로자 5인 이상 사업장에서, 시급 12,000원인 근로자가 하루 8시간을 넘겨 밤 10시부터 12시까지 2시간을 일했다.',
+    text:'이 2시간의 임금은 얼마인가?',
+    answer:48000, unit:'원',
+    why:'연장 50% + 야간 50% = 100% 가산. 12,000 × 2 × 2시간 = 48,000원이다.' },
+  /* ---------- 추가 문항 · 3단계 ---------- */
+  { id:'c01', stage:3, type:'ox',
+    text:'근로자가 업무상 부상으로 쉬는 기간과 그 후 30일 동안은 해고할 수 없다.',
+    answer:true,
+    why:'해고 금지 기간이다(제23조 제2항). 출산전후휴가 기간과 그 후 30일도 같다.' },
+  { id:'c02', stage:3, type:'choice',
+    text:'해고예고를 하지 않아도 되는 경우가 아닌 것은?',
+    options:['계속 근로 기간이 3개월 미만인 경우','천재지변으로 사업을 계속할 수 없는 경우','근로자가 고의로 사업에 막대한 지장을 준 경우','상시 근로자 5인 미만 사업장인 경우'],
+    answer:3,
+    why:'해고예고는 5인 미만 사업장에도 적용된다(제26조).' },
+  { id:'c03', stage:3, type:'blank',
+    text:'평균임금은 산정 사유가 생긴 날 이전 {}개월 동안 받은 임금 총액을 그 기간의 총일수로 나눈 금액이다.',
+    chips:['3','1','6','12'],
+    answers:['3'],
+    why:'평균임금은 퇴직금과 휴업수당의 기초가 된다.' },
+  { id:'c04', stage:3, type:'match',
+    text:'수당과 계산 기준을 짝지어 보세요.',
+    pairs:[['해고예고수당','30일분 이상의 통상임금'],['퇴직금','1년에 30일분 이상의 평균임금'],['휴업수당','평균임금의 70% 이상'],['연장근로 가산','통상임금의 50% 이상']],
+    why:'가산수당과 해고예고수당은 통상임금, 퇴직금과 휴업수당은 평균임금이 기준이다.' },
+  { id:'c05', stage:3, type:'ox',
+    text:'6개월을 일하고 그만둔 근로자도 퇴직금을 받을 수 있다.',
+    answer:false,
+    why:'퇴직금은 1주 소정근로시간이 15시간 이상이고, 계속 근로 기간이 1년 이상이어야 받는다.' },
+  { id:'c06', stage:3, type:'choice',
+    case:'3년을 일하고 퇴직했다. 30일분의 평균임금은 300만 원이다.',
+    text:'퇴직금은?',
+    options:['300만 원','600만 원','900만 원','1,200만 원'],
+    answer:2,
+    why:'계속 근로 1년에 30일분 이상의 평균임금을 준다. 300만 × 3 = 900만 원이다.' },
+  { id:'c07', stage:3, type:'ox',
+    text:'회사의 권유를 받아들여 스스로 사직서를 냈다면 해고가 아니다.',
+    answer:true,
+    why:'권고사직은 합의로 근로관계가 끝나는 것이다. 해고 절차(이유·예고·서면)가 적용되지 않는다.' },
+  { id:'c08', stage:3, type:'choice',
+    text:'지방노동위원회의 부당해고 판정에 불복할 때 재심을 신청하는 곳은?',
+    options:['법원','중앙노동위원회','고용노동부','국가인권위원회'],
+    answer:1,
+    why:'지방노동위원회 → 중앙노동위원회(재심) → 행정소송 순서다.' },
+  { id:'c09', stage:3, type:'blank',
+    text:'지방노동위원회 판정서를 받은 날부터 {}일 이내에 중앙노동위원회에 재심을 신청할 수 있다.',
+    chips:['10','14','30','90'],
+    answers:['10'],
+    why:'재심 판정에 불복하면 15일 이내에 행정소송을 낼 수 있다.' },
+  { id:'c10', stage:3, type:'ox',
+    text:'계약 기간이 끝나 근로관계가 종료되는 것은 해고가 아니므로 해고예고를 하지 않아도 된다.',
+    answer:true,
+    why:'기간 만료는 해고가 아니다. 다만 2년을 넘겨 일했다면 무기계약이므로 기간 만료를 이유로 끝낼 수 없다.' },
+  { id:'c11', stage:3, type:'choice',
+    text:'근로자가 퇴직하면 사용자는 임금 등 모든 금품을 며칠 이내에 지급해야 하는가?',
+    options:['7일','14일','30일','60일'],
+    answer:1,
+    why:'금품 청산이다(제36조). 당사자가 합의하면 기일을 연장할 수 있다.' },
+  { id:'n03', stage:3, type:'calc',
+    case:'2년을 일하고 퇴직했다. 30일분의 평균임금은 250만 원이다.',
+    text:'퇴직금은 몇 만 원인가?',
+    answer:500, unit:'만 원',
+    why:'계속 근로 1년에 30일분 이상의 평균임금을 준다. 250만 × 2 = 500만 원이다.' },
+  { id:'n07', stage:3, type:'sort', pick:6,
+    text:'상시 근로자 5인 미만 사업장에 적용되는지 나눠 보세요.',
+    bins:['적용','미적용'],
+    items:[['주휴일',0],['휴게',0],['해고예고',0],['퇴직금',0],['최저임금',0],['근로계약서 교부',0],
+           ['연차 유급휴가',1],['연장·야간·휴일 가산수당',1],['부당해고 구제신청',1],['해고 사유 서면 통지',1],['1주 52시간 제한',1]],
+    why:'5인 미만에는 연차, 가산수당, 근로시간 제한, 해고 제한(정당한 이유·서면 통지·구제신청)이 빠진다. 주휴일·휴게·해고예고·퇴직금·최저임금·근로계약서 교부는 그대로 적용된다.' },
+  { id:'n08', stage:3, type:'sort',
+    text:'계산 기준이 통상임금인지 평균임금인지 나눠 보세요.',
+    bins:['통상임금','평균임금'],
+    items:[['연장 가산수당',0],['야간 가산수당',0],['휴일 가산수당',0],['해고예고수당',0],['퇴직금',1],['휴업수당',1]],
+    why:'일한 시간에 붙는 가산수당과 해고예고수당은 통상임금, 퇴직금과 휴업수당은 평균임금이 기준이다.' },
+  { id:'n09', stage:3, type:'sort',
+    text:'1주 15시간 미만 초단시간 근로자에게 적용되는지 나눠 보세요.',
+    bins:['적용','미적용'],
+    items:[['최저임금',0],['휴게',0],['근로계약서 교부',0],['해고예고(3개월 이상 근무)',0],['주휴일',1],['연차 유급휴가',1],['퇴직금',1]],
+    why:'초단시간 근로자에게는 주휴일·연차·퇴직금 셋이 빠진다. 최저임금·휴게·근로계약서 교부·해고예고는 그대로 적용된다.' }
 ];
 
 var STAGES = [
@@ -1005,7 +1220,7 @@ var STAGES = [
   { n:2, title:'근로시간 · 휴게 · 휴일 · 연차', short:'근로시간', sub:'8·40시간, 가산수당, 주휴수당, 연차' },
   { n:3, title:'해고 · 퇴직금 · 종합', short:'해고·퇴직', sub:'이유·예고·서면, 통상임금과 평균임금' }
 ];
-var TYPE_LABEL = { ox:'O / X', choice:'4지선다', blank:'빈칸 채우기', match:'짝짓기' };
+var TYPE_LABEL = { ox:'O / X', choice:'4지선다', blank:'빈칸 채우기', match:'짝짓기', calc:'계산', sort:'사례 분류' };
 var LEVELS = ['첫 출근','계약서 확인','임금 명세','근로시간 계산','연차 설계','해고 절차','성직 한 바퀴'];
 var DAYS = ['일','월','화','수','목','금','토'];
 var DAILY_TOTAL = 5;   /* 오늘의 퀘스트: 모두 5문항 */
@@ -1490,6 +1705,8 @@ function renderQuiz(){
   if(q.type === 'ox') renderOX(q);
   else if(q.type === 'choice') renderChoice(q);
   else if(q.type === 'blank') renderBlank(q);
+  else if(q.type === 'calc') renderCalc(q);
+  else if(q.type === 'sort') renderSort(q);
   else renderMatch(q);
 }
 
@@ -1539,6 +1756,79 @@ function renderChoice(q){
       elCheck.disabled = false;
     });
     wrap.appendChild(b);
+  });
+  elArea.appendChild(wrap);
+}
+
+/* 계산형 — 숫자를 직접 입력 */
+function numOf(v){ var d = String(v || '').replace(/[^0-9]/g, ''); return d === '' ? null : parseInt(d, 10); }
+function fmtNum(n){ return String(n).replace(/\B(?=(\d{3})+(?!\d))/g, ','); }
+function renderCalc(q){
+  elText.textContent = q.text;
+  var wrap = document.createElement('div');
+  wrap.className = 'calc';
+  var inp = document.createElement('input');
+  inp.type = 'text'; inp.inputMode = 'numeric'; inp.autocomplete = 'off';
+  inp.className = 'calc-in mono'; inp.id = 'calc-in';
+  inp.setAttribute('aria-label', '답 입력'); inp.placeholder = '숫자 입력';
+  var unit = document.createElement('span');
+  unit.className = 'calc-unit'; unit.textContent = q.unit || '';
+  inp.addEventListener('input', function(){
+    if(answered) return;
+    var n = numOf(inp.value);
+    inp.value = (n === null) ? '' : fmtNum(n);
+    sel = n;
+    elCheck.disabled = (n === null);
+  });
+  inp.addEventListener('keydown', function(e){ if(e.key === 'Enter' && !elCheck.disabled) checkAnswer(); });
+  wrap.appendChild(inp); wrap.appendChild(unit);
+  elArea.appendChild(wrap);
+  var hint = document.createElement('p');
+  hint.className = 'chip-hint';
+  hint.textContent = '숫자만 입력하세요. 쉼표는 자동으로 붙습니다.';
+  elArea.appendChild(hint);
+}
+
+/* 사례 분류 — 항목마다 두 바구니 중 하나를 고른다 */
+var sortPick = null;
+function renderSort(q){
+  elText.textContent = q.text;
+  var idx = q.items.map(function(_, i){ return i; });
+  shuffle(idx, Math.random);
+  if(q.pick && q.pick < idx.length){
+    /* 두 바구니가 모두 나오도록 각 바구니에서 하나씩 먼저 뽑는다 */
+    var a = idx.filter(function(i){ return q.items[i][1] === 0; });
+    var b = idx.filter(function(i){ return q.items[i][1] === 1; });
+    var chosen = [a[0], b[0]];
+    idx.forEach(function(i){ if(chosen.length < q.pick && chosen.indexOf(i) < 0) chosen.push(i); });
+    idx = shuffle(chosen, Math.random);
+  }
+  current.sortIdx = idx;
+  sortPick = {};
+  var wrap = document.createElement('div');
+  wrap.className = 'sort';
+  idx.forEach(function(i){
+    var row = document.createElement('div');
+    row.className = 'srow'; row.setAttribute('data-i', i);
+    var name = document.createElement('span');
+    name.className = 'sname'; name.textContent = q.items[i][0];
+    row.appendChild(name);
+    var btns = document.createElement('span');
+    btns.className = 'sbtns';
+    q.bins.forEach(function(label, bi){
+      var bt = document.createElement('button');
+      bt.type = 'button'; bt.className = 'sbtn'; bt.textContent = label;
+      bt.addEventListener('click', function(){
+        if(answered) return;
+        sortPick[i] = bi;
+        var all = btns.querySelectorAll('.sbtn');
+        for(var k=0;k<all.length;k++) all[k].classList.toggle('sel', k === bi);
+        elCheck.disabled = !idx.every(function(x){ return sortPick[x] === 0 || sortPick[x] === 1; });
+      });
+      btns.appendChild(bt);
+    });
+    row.appendChild(btns);
+    wrap.appendChild(row);
   });
   elArea.appendChild(wrap);
 }
@@ -1747,6 +2037,23 @@ function reveal(q, ok){
       if(!ok && j === sel){ opts[j].classList.add('no'); if(mk) mk.textContent = '✕'; }
       opts[j].disabled = true;
     }
+  } else if(q.type === 'calc'){
+    elCheck.disabled = true;
+    var ci = document.getElementById('calc-in');
+    if(ci){ ci.disabled = true; ci.classList.add(ok ? 'ok' : 'no'); }
+  } else if(q.type === 'sort'){
+    elCheck.disabled = true;
+    var rows = elArea.querySelectorAll('.srow');
+    for(var r=0;r<rows.length;r++){
+      var ii = parseInt(rows[r].getAttribute('data-i'), 10);
+      var right = q.items[ii][1];
+      var bs = rows[r].querySelectorAll('.sbtn');
+      for(var x=0;x<bs.length;x++){
+        bs[x].disabled = true;
+        if(x === right) bs[x].classList.add('ok');
+        else if(sortPick[ii] === x) bs[x].classList.add('no');
+      }
+    }
   } else if(q.type === 'blank'){
     elCheck.disabled = true;
     var chips = elArea.querySelectorAll('.chip');
@@ -1781,6 +2088,13 @@ function checkAnswer(){
   if(q.type === 'blank'){
     if(!fills || fills.some(function(v){ return v === null; })) return;
     ok = q.answers.every(function(a, i){ return fills[i] === a; });
+  } else if(q.type === 'calc'){
+    if(sel === null) return;
+    ok = (sel === q.answer);
+  } else if(q.type === 'sort'){
+    var si = current.sortIdx || [];
+    if(!si.length || !si.every(function(x){ return sortPick[x] === 0 || sortPick[x] === 1; })) return;
+    ok = si.every(function(x){ return sortPick[x] === q.items[x][1]; });
   } else if(q.type === 'ox'){
     if(sel === null) return;
     ok = (sel === q.answer);
@@ -1800,6 +2114,13 @@ function answerText(q){
     return (pos + 1) + '번 ' + q.options[q.answer];
   }
   if(q.type === 'blank') return q.answers.join(' · ');
+  if(q.type === 'calc') return fmtNum(q.answer) + (q.unit ? ' ' + q.unit : '');
+  if(q.type === 'sort'){
+    var use = (current && current.q === q && current.sortIdx) ? current.sortIdx : q.items.map(function(_, i){ return i; });
+    return q.bins.map(function(label, bi){
+      return label + ': ' + use.filter(function(i){ return q.items[i][1] === bi; }).map(function(i){ return q.items[i][0]; }).join(', ');
+    }).join(' / ');
+  }
   if(q.type === 'match') return q.pairs.map(function(p){ return p[0] + ' ↔ ' + p[1]; }).join(', ');
   return '';
 }
