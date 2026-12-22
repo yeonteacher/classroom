@@ -1544,7 +1544,11 @@ function renderMatch(q){
   right.className = 'mcol';
 
   var order = q.pairs.map(function(_, i){ return i; });
-  shuffle(order, makeRng(hashStr(q.id)));
+  /* 정답이 같은 줄에 오지 않게 섞는다 (풀 때마다 순서가 달라짐) */
+  for(var tries=0; tries<50; tries++){
+    shuffle(order, Math.random);
+    if(!order.some(function(v, i){ return v === i; })) break;
+  }
   matchDone = {};
   matchLeft = null;
   matchRight = null;
