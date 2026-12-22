@@ -3228,6 +3228,15 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   }
 
   /* ── 데일리 퀘스트: 홈 카드 + 전체 화면으로 열기 ── */
+  /* 검수 중: 주소에 ?quest=1 을 붙여 연 기기에서만 카드가 보인다(?quest=0 으로 끔) */
+  function questOn() {
+    try {
+      var m = /[?&]quest=([01])(&|$)/.exec(location.search || "");
+      if (m) { if (m[1] === "1") localStorage.setItem("yt_quest_on", "1"); else localStorage.removeItem("yt_quest_on"); }
+      return localStorage.getItem("yt_quest_on") === "1";
+    } catch (e) { return false; }
+  }
+  questOn();
   function questUid() { return (session && session.user && session.user.id) || "local"; }
   function questPaint(sm) {
     var card = $("#questOpen"); if (!card) return;
@@ -3329,7 +3338,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     var noClassBox = $("#homeHero");
     if (noClassBox) noClassBox.hidden = false;
     $("#secHomework").hidden = nonEnrolled;
-    var sq = $("#secQuest"); if (sq) { sq.hidden = nonEnrolled || guest; if (!sq.hidden) refreshQuestCard(); }
+    var sq = $("#secQuest"); if (sq) { sq.hidden = nonEnrolled || guest || !questOn(); if (!sq.hidden) refreshQuestCard(); }
     $("#secNextTerm").hidden = nonEnrolled;
     if (nonEnrolled) renderNoClass();
 
