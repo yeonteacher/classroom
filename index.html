@@ -3261,7 +3261,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   }
   function openQuest() {
     var layer = $("#questLayer"), fr = $("#questFrame"); if (!layer || !fr) return;
-    fr.src = "/quest.html?v=7";
+    fr.src = "/quest.html?v=8";
     layer.hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -4978,7 +4978,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     if (window.QUEST || AD._questLoading) return;
     AD._questLoading = true;
     var sc = document.createElement("script");
-    sc.src = "/quest-data.js?v=7";
+    sc.src = "/quest-data.js?v=8";
     sc.onload = function () { AD._questLoading = false; if (AD.tab === "quest") adRender(); };
     sc.onerror = function () { AD._questLoading = false; };
     document.head.appendChild(sc);
