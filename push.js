@@ -8,6 +8,14 @@ window.PUSH = (function () {
   "use strict";
 
   var CFG = window.CONFIG || {};
+  /* 알림이 차단됐을 때 기기에 맞는 설정 위치 */
+  function deniedHelp() {
+    var ua = navigator.userAgent || "";
+    if (/iPhone|iPad|iPod/i.test(ua)) return "아이폰 설정 > 알림 > 연티 클래스룸";
+    if (/Android/i.test(ua)) return "브라우저 주소창 왼쪽 자물쇠 > 권한 > 알림";
+    return "브라우저 주소창 왼쪽 자물쇠(사이트 설정) > 알림";
+  }
+
   var S = {
     supported: false,
     ios: false,
@@ -127,7 +135,7 @@ window.PUSH = (function () {
     }).then(function (perm) {
       if (perm && perm !== "granted") {
         throw new Error(perm === "denied"
-          ? "알림이 차단되어 있어요. 아이폰 설정 > 알림 > 연티 클래스룸에서 허용으로 바꿔 주세요."
+          ? "알림이 차단되어 있어요. " + deniedHelp() + "에서 허용으로 바꿔 주세요."
           : "알림 권한을 허용해야 켤 수 있어요.");
       }
       return S.reg.pushManager.getSubscription();
@@ -216,7 +224,7 @@ window.PUSH = (function () {
         sub = "이 브라우저에서는 알림을 지원하지 않아요. 홈 화면에 추가한 아이콘으로 열어 보세요.";
       } else if (S.permission === "denied") {
         title = "알림이 차단되어 있어요";
-        sub = "아이폰 설정 > 알림 > 연티 클래스룸에서 허용으로 바꾼 뒤 다시 열어 주세요.";
+        sub = deniedHelp() + "에서 허용으로 바꾼 뒤 다시 열어 주세요.";
       } else if (S.subscribed) {
         title = "알림 켜짐";
         sub = "수업·숙제 안내가 이 기기로 도착해요.";
