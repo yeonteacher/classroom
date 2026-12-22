@@ -1536,6 +1536,7 @@ body:not(.is-guest):not(.is-nonenrolled) .tab.nav-guest{display:none}
           <button type="button" data-adtab="materials" aria-pressed="false">자료·다시보기</button>
           <button type="button" data-adtab="quizzes" aria-pressed="false">쪽지시험</button>
           <button type="button" data-adtab="homework" aria-pressed="false">숙제 확인</button>
+          <button type="button" data-adtab="quest" aria-pressed="false">데일리 퀘스트</button>
           <button type="button" data-adtab="faqs" aria-pressed="false">FAQ 관리</button>
           <button type="button" data-adtab="inquiries" aria-pressed="false">1:1 상담</button>
           <button type="button" data-adtab="catalog" aria-pressed="false">수강·교재 상품</button>
@@ -3260,7 +3261,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   }
   function openQuest() {
     var layer = $("#questLayer"), fr = $("#questFrame"); if (!layer || !fr) return;
-    fr.src = "/quest.html?v=5";
+    fr.src = "/quest.html?v=6";
     layer.hidden = false;
     document.body.style.overflow = "hidden";
   }
@@ -4592,8 +4593,13 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
       sb.from("book_entitlements").select("*"),
       sb.from("dm_messages").select("*").order("created_at", { ascending: true }).limit(1000),
       sb.from("push_subscriptions").select("*").order("created_at"),
-      sb.from("attendance").select("*").order("joined_at")
+      sb.from("attendance").select("*").order("joined_at"),
+      sb.from("quest_config").select("*").eq("id", 1).maybeSingle(),
+      sb.from("quest_state").select("student_id,student_email,streak,xp,solved,last_done,updated_at")
     ]).then(function (r) {
+      AD.questCfg = (r[15] && r[15].data) || null;
+      AD.questErr = (r[15] && r[15].error) ? r[15].error.message : "";
+      AD.questStates = rows(r[16]);
       AD.students = rows(r[0]).filter(function (p) { return p.role === "student"; });
       AD.classes = rows(r[1]); AD.enrolls = rows(r[2]); AD.lessons = rows(r[3]);
       AD.materials = rows(r[4]); AD.quizzes = rows(r[5]); AD.attempts = rows(r[6]);
@@ -4611,7 +4617,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     body.innerHTML = '<div class="boot"><div class="spin"></div><div>불러오는 중…</div></div>';
     adLoad().then(function () {
       var fn = { students: adStudents, classes: adClasses, lessons: adLessons, materials: adMaterials,
-                 quizzes: adQuizzes, homework: adHomework, faqs: adFaqs, catalog: adCatalog,
+                 quizzes: adQuizzes, homework: adHomework, faqs: adFaqs, catalog: adCatalog, quest: adQuest,
                  inquiries: adInquiries, push: adPush }[AD.tab] || adStudents;
       body.innerHTML = fn();
       if (AD.tab === "push" && window.PUSH) window.PUSH.refresh();
@@ -4962,6 +4968,41 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   }
 
   /* ── 5-7. FAQ ── */
+  /* ── 데일리 퀘스트: 출제 범위 + 학생 현황 ── */
+  var QUEST_TOPICS = [
+    [1, 1, "근로자·법 체계·노동 3권"], [2, 1, "근로계약·기간제"], [3, 1, "임금·최저임금"],
+    [4, 2, "근로시간"], [5, 2, "휴게"], [6, 2, "연장·야간·휴일 가산"], [7, 2, "주휴"], [8, 2, "연차·휴가"],
+    [9, 3, "해고"], [10, 3, "퇴직금·통상임금·평균임금"], [11, 3, "종합(5인 미만·초단시간)"]
+  ];
+  function adQuest() {
+    var cur = (AD.questCfg && AD.questCfg.topics) || [];
+    var stageName = { 1: "1단계 · 법 · 계약 · 임금", 2: "2단계 · 근로시간 · 휴게 · 휴일 · 연차", 3: "3단계 · 해고 · 퇴직금 · 종합" };
+    var boxes = [1, 2, 3].map(function (st) {
+      return '<div style="margin-top:14px"><div class="k" style="font-weight:700;margin-bottom:8px">' + stageName[st] + '</div>' +
+        QUEST_TOPICS.filter(function (t) { return t[1] === st; }).map(function (t) {
+          return '<label style="display:flex;align-items:center;gap:10px;min-height:44px;cursor:pointer"><input type="checkbox" name="qtopic" value="' + t[0] + '"' +
+            (cur.indexOf(t[0]) >= 0 ? " checked" : "") + ' style="width:20px;height:20px"> <span>' + esc(t[2]) + '</span></label>';
+        }).join("") + '</div>';
+    }).join("");
+    var warn = AD.questErr ? '<div class="note" style="margin-bottom:12px">DB에 퀘스트 표가 아직 없어 저장되지 않습니다. (' + esc(AD.questErr) + ')</div>' : "";
+    var t0 = todayStr();
+    var st = (AD.questStates || []).slice().sort(function (a, b) { return (b.streak || 0) - (a.streak || 0); });
+    var rowsHtml = st.map(function (q) {
+      var nm = studentNameByEmail(q.student_email) || q.student_email || "—";
+      return '<tr><td><b style="font-weight:600">' + esc(nm) + '</b></td><td class="nowrap">' + (q.streak || 0) + '일</td>' +
+        '<td class="nowrap">' + esc(q.last_done || "—") + (q.last_done === t0 ? ' <span class="ad-pill on">오늘 완료</span>' : '') + '</td>' +
+        '<td class="nowrap">' + (q.solved || 0) + '문항</td><td class="nowrap">' + (q.xp || 0) + ' XP</td></tr>';
+    }).join("");
+    return '<div class="ad-head"><div><h1>데일리 퀘스트</h1><p>수업이 끝나면 나간 주제에 체크하고 저장하세요. 학생의 오늘의 퀘스트는 체크한 범위 안에서만 나옵니다.</p></div></div>' +
+      '<div class="ad-sec"><div class="ad-sec-head"><h2>출제 범위</h2><span class="sm-hint">' + (AD.questCfg && AD.questCfg.updated_at ? "마지막 저장 " + esc(String(AD.questCfg.updated_at).slice(0, 10)) : "아직 저장한 적 없음 · 학생에게는 첫 주제만 나옵니다") + '</span></div><div class="ad-sec-body">' + warn +
+      '<form id="adQuestForm">' + boxes +
+      '<div class="form-actions"><button class="btn btn-primary btn-sm" type="submit">범위 저장</button>' +
+      '<button class="btn btn-ghost btn-sm" type="button" data-act="questall">전체 선택</button></div></form></div></div>' +
+      '<div class="ad-sec"><div class="ad-sec-head"><h2>학생 현황</h2><span class="sm-hint">' + st.length + '명</span></div>' +
+      '<div class="tbl-wrap"><table class="ad-table"><thead><tr><th>학생</th><th>연속</th><th>마지막 완료</th><th>맞힌 문항</th><th>XP</th></tr></thead><tbody>' +
+      (rowsHtml || '<tr><td colspan="5" class="ad-empty">아직 퀘스트를 푼 학생이 없어요.</td></tr>') + '</tbody></table></div></div>';
+  }
+
   function adFaqs() {
     var units = ["1단원 진로 직업 설계와 직업 기초 능력", "2단원 취업과 창업", "3단원 직업 생활과 직업 윤리",
       "4단원 근로관계와 산업 안전", "5단원 성공적인 직업생활", "6단원 창업과 취업 실무"];
@@ -5254,6 +5295,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
 
   function adClick(e) {
     var t = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (t && t.dataset.act === "questall") { $$('#adQuestForm input[name="qtopic"]').forEach(function (c) { c.checked = true; }); return; }
     // 첨부 버튼은 data-act 가 아니라서 따로 처리
     var at = e.target.closest ? e.target.closest("[data-dmattach]") : null;
     if (at) {
@@ -5383,6 +5425,18 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
   function adForms(e) {
     var f = e.target;
     if (!f) return;
+    if (f.id === "adQuestForm") {
+      e.preventDefault();
+      var picked = $$('#adQuestForm input[name="qtopic"]:checked').map(function (c) { return parseInt(c.value, 10); });
+      if (!picked.length) { flash("주제를 하나 이상 골라 주세요."); return; }
+      if (MODE === "preview") { flash("미리보기 모드 — 저장되지 않아요."); return; }
+      sb.from("quest_config").upsert({ id: 1, topics: picked, updated_at: new Date().toISOString() }, { onConflict: "id" }).then(function (r) {
+        if (r.error) { flash("저장 실패: " + r.error.message); return; }
+        flash("퀘스트 범위를 저장했어요. (" + picked.length + "개 주제)");
+        adRender();
+      });
+      return;
+    }
     if (f.id === "adPushForm") {
       e.preventDefault();
       var pTitle = ($("#apTitle") && $("#apTitle").value || "").trim() || "연티 클래스룸";

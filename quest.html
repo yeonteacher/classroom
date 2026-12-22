@@ -192,7 +192,7 @@ button{font:inherit;color:inherit}
 .perf::after{right:-9px}
 
 /* ---------- 진도 선택 ---------- */
-.stage-pick{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}
+.stage-pick{display:none;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:0 0 14px}
 .sp{
   display:grid;justify-items:center;gap:2px;padding:8px 4px 9px;border-radius:12px;
   border:1px solid rgba(250,246,238,.24);background:rgba(250,246,238,.06);
@@ -872,12 +872,30 @@ var DAYS = ['일','월','화','수','목','금','토'];
 var DAILY_TOTAL = 5;   /* 오늘의 퀘스트: 모두 5문항 */
 var DAILY_WRONG = 2;   /* 그중 오답 노트에서 최대 2문항, 나머지는 고른 단계에서(안 푼 문제 먼저) */
 var XP_PER_LV = 300;   /* 레벨 하나에 필요한 XP — 하루 50~80 XP 기준 4~6일 */
-/* 단계가 열리는 날짜(수업 진도). 빈 값이면 처음부터 열림. 수업 일정이 바뀌면 여기만 고친다. */
-var STAGE_OPEN = { 1:'', 2:'2027-01-14', 3:'2027-01-21' };
 var TESTM = /(^|[?&])test=1(&|$)/.test(location.search || '') || /(^|[#&])test=1(&|$)/.test(location.hash || '');
 var REVIEW = false;   /* 검수용 기기(?quest=1 로 연 기기)는 모든 단계가 열린다 */
 try { REVIEW = localStorage.getItem('yt_quest_on') === '1'; } catch(e){}
 
+/* 소주제(범위 단위). 선생님이 관리자 화면에서 수업한 소주제를 고르면 그 안에서만 출제된다. */
+var TOPICS = [
+  { n:1, stage:1, name:'근로자·법 체계·노동 3권' }, { n:2, stage:1, name:'근로계약·기간제' }, { n:3, stage:1, name:'임금·최저임금' },
+  { n:4, stage:2, name:'근로시간' }, { n:5, stage:2, name:'휴게' }, { n:6, stage:2, name:'연장·야간·휴일 가산' }, { n:7, stage:2, name:'주휴' }, { n:8, stage:2, name:'연차·휴가' },
+  { n:9, stage:3, name:'해고' }, { n:10, stage:3, name:'퇴직금·통상임금·평균임금' }, { n:11, stage:3, name:'종합(5인 미만·초단시간)' }
+];
+var TOPIC_OF = {"q01": 1, "q02": 1, "a07": 1, "a08": 1, "n10": 1, "q03": 2, "q04": 2, "q05": 2, "q10": 2, "q06": 3, "q08": 3, "q09": 3, "a14": 3, "a11": 3, "q11": 4, "q12": 4, "q20": 4, "b07": 4, "b09": 4, "b10": 4, "n11": 4, "q13": 5, "n12": 5, "n13": 5, "q17": 6, "q35": 6, "b01": 6, "b02": 6, "b03": 6, "n02": 6, "n15": 6, "n16": 6, "q15": 7, "q16": 7, "n01": 7, "n17": 7, "q19": 8, "b05": 8, "b11": 8, "n14": 8, "q22": 9, "q23": 9, "q27": 9, "q28": 9, "c02": 9, "c07": 9, "c10": 9, "n21": 9, "q25": 10, "q26": 10, "q30": 10, "c03": 10, "c04": 10, "n03": 10, "n08": 10, "n18": 10, "n22": 10, "n23": 10, "n07": 11, "n09": 11, "n19": 11, "n20": 11};
+var SCOPE = [1];
+function allTopics(){ return TOPICS.map(function(t){ return t.n; }); }
+function inScope(q){ return SCOPE.indexOf(q.topic || TOPIC_OF[q.id] || 0) >= 0; }
+function scopeLabel(){
+  var names = TOPICS.filter(function(t){ return SCOPE.indexOf(t.n) >= 0; }).map(function(t){ return t.name; });
+  if(names.length === TOPICS.length) return 'UNIT 1 전체';
+  if(names.length <= 2) return names.join(', ');
+  return names[0] + ' 외 ' + (names.length - 1) + '개 주제';
+}
+function setScope(list){
+  var ok = (list || []).map(function(x){ return parseInt(x, 10); }).filter(function(n){ return n >= 1 && n <= TOPICS.length; });
+  SCOPE = ok.length ? ok : [1];
+}
 var byId = {};
 Q.forEach(function(q){ byId[q.id] = q; });
 
@@ -1068,15 +1086,8 @@ function renderMute(){
 /* 스트릭 방어권: 한 주(월~일)에 한 번, 하루를 빠져도 연속 기록이 이어진다 */
 function weekStart(d){ return addDays(d, -((weekdayOf(d) + 6) % 7)); }
 function freezeLeft(){ return S.get('sq_freeze_wk', '') !== weekStart(today()); }
-function stageOpen(n){
-  if(TESTM || REVIEW) return true;
-  var d = STAGE_OPEN[n];
-  return !d || today() >= d;
-}
-function openLabel(n){
-  var d = STAGE_OPEN[n] || '';
-  return d ? (parseInt(d.slice(5,7),10) + '.' + parseInt(d.slice(8),10) + ' 열림') : '잠김';
-}
+function stageOpen(n){ return Q.some(function(q){ return q.stage === n && inScope(q); }); }
+function openLabel(n){ return '수업 후 열림'; }
 function liveStreak(){
   var t = today();
   if(state.lastDay === t || state.lastDay === addDays(t, -1)) return state.streak;
@@ -1096,7 +1107,7 @@ function doneToday(){ return S.get('sq_done_' + today(), '0') === '1'; }
 function solvedCount(){ return Q.filter(function(q){ return S.get('sq_ok_' + q.id, '0') === '1'; }).length; }
 
 function stageQuestions(n){
-  return Q.filter(function(q){ return q.stage === n; });
+  return Q.filter(function(q){ return q.stage === n && inScope(q); });
 }
 
 function renderStamps(box){
@@ -1128,14 +1139,14 @@ function renderPath(){
     li.className = 'path-item';
     li.innerHTML =
       '<button type="button" class="path-btn">' +
-        '<span class="node' + (ok === qs.length ? ' done' : '') + (isNow ? ' now' : '') + '">' + (ok === qs.length ? '✓' : s.n) + '</span>' +
+        '<span class="node' + (ok === qs.length ? ' done' : '') + (isNow && false ? ' now' : '') + '">' + (ok === qs.length ? '✓' : s.n) + '</span>' +
         '<span class="path-body">' +
           '<span class="path-title">' + s.title + '</span>' +
           '<span class="path-sub">' + s.sub + '</span>' +
         '</span>' +
         '<span class="path-meta">' +
           '<span class="path-count mono">' + ok + '/' + qs.length + '</span>' +
-          (!open ? '<span class="path-go">' + openLabel(s.n) + '</span>' : (isNow ? '<span class="path-now">진도 중</span>' : '<span class="path-go">연습 →</span>')) +
+          (!open ? '<span class="path-go">' + openLabel(s.n) + '</span>' : '<span class="path-go">연습 →</span>') +
         '</span>' +
       '</button>';
     if(!open){ li.querySelector('button').disabled = true; li.style.opacity = '.5'; }
@@ -1187,7 +1198,7 @@ function renderHub(){
     elBtnDaily.textContent = '한 판 더 풀기';
   } else {
     elTicketTitle.textContent = '오늘의 ' + nTotal + '문제';
-    elTicketDesc.textContent = s.n + '단계 ' + s.title + ' ' + stageN + '문제' +
+    elTicketDesc.textContent = '범위: ' + scopeLabel() + ' · ' + stageN + '문제' +
       (extra ? ' + 오답 복습 ' + extra + '문제' : '');
     elBtnDaily.textContent = '오늘의 퀘스트 시작';
   }
@@ -1199,7 +1210,7 @@ function renderHub(){
   elLvXp.textContent = state.xp + ' XP';
   elMeter.style.width = rest + '%';
   elLvNext.innerHTML = '다음 레벨까지 <b class="mono">' + (XP_PER_LV - rest) + '</b> XP';
-  elLvSolved.textContent = solvedCount() + '/' + Q.length + ' 정답';
+  elLvSolved.textContent = Q.filter(function(q){ return inScope(q) && S.get('sq_ok_' + q.id, '0') === '1'; }).length + '/' + Q.filter(inScope).length + ' 정답';
   elFootN.textContent = Q.length;
 
   renderStamps(elStamps);
@@ -1221,11 +1232,11 @@ function pickDaily(){
   var stage = state.stage;
   var rnd = makeRng(hashStr('sq-' + today() + '-' + stage + '-' + state.dailyN));
 
-  var wrongIds = state.wrong.slice();
+  var wrongIds = state.wrong.filter(function(id){ return inScope(byId[id]); });
   shuffle(wrongIds, rnd);
   var extras = wrongIds.slice(0, DAILY_WRONG);
 
-  var pool = Q.filter(function(q){ return q.stage === stage; })
+  var pool = Q.filter(function(q){ return inScope(q); })
     .map(function(q){ return q.id; })
     .filter(function(id){ return extras.indexOf(id) < 0; });
   shuffle(pool, rnd);
@@ -2119,12 +2130,12 @@ elBtnDaily.addEventListener('click', function(){
 
 elReview.addEventListener('click', function(){
   if(!state.wrong.length) return;
-  startSession(shuffle(state.wrong.slice(0, 12), Math.random), 'review');
+  startSession(shuffle(state.wrong.filter(function(id){ return inScope(byId[id]); }).slice(0, 12), Math.random), 'review');
 });
 
 elReview2.addEventListener('click', function(){
   if(!state.wrong.length) return;
-  startSession(shuffle(state.wrong.slice(0, 12), Math.random), 'review');
+  startSession(shuffle(state.wrong.filter(function(id){ return inScope(byId[id]); }).slice(0, 12), Math.random), 'review');
 });
 
 $('btn-home').addEventListener('click', function(){
@@ -2170,6 +2181,20 @@ var testMode = TESTM;
 if(testMode) elTestBtn.hidden = false;
 
 function boot(){ loadState(); renderHub(); show('hub'); }
+function scopeFromCache(){
+  if(TESTM || REVIEW){ SCOPE = allTopics(); return; }
+  try { setScope(JSON.parse(localStorage.getItem('yt_quest_scope') || '[1]')); } catch(e){ SCOPE = [1]; }
+}
+function loadScope(){
+  scopeFromCache();
+  if(TESTM || REVIEW || !SB) return Promise.resolve();
+  return SB.from('quest_config').select('topics').eq('id', 1).maybeSingle().then(function(r){
+    if(r && r.data && r.data.topics && r.data.topics.length){
+      setScope(r.data.topics);
+      try { localStorage.setItem('yt_quest_scope', JSON.stringify(SCOPE)); } catch(e){}
+    } else if(r && r.error){ console.warn('quest scope', r.error.message); }
+  }).catch(function(e){ console.warn('quest scope', e); });
+}
 
 var elClose = document.getElementById('btn-close');
 if(EMBED && elClose){
@@ -2183,7 +2208,7 @@ window.addEventListener('pagehide', function(){ if(syncTimer) pushNow(); });
 document.addEventListener('visibilitychange', function(){ if(document.hidden && syncTimer) pushNow(); });
 
 if(SB){
-  SB.auth.getSession().then(function(r){
+  loadScope().then(function(){ return SB.auth.getSession(); }).then(function(r){
     var ses = r && r.data && r.data.session;
     if(ses && ses.user){ UID = ses.user.id; EMAIL = (ses.user.email || '').toLowerCase(); }
     memLoadLocal();
@@ -2199,6 +2224,7 @@ if(SB){
     });
   }).catch(function(e){ console.warn('quest boot', e); memLoadLocal(); boot(); });
 } else {
+  scopeFromCache();
   memLoadLocal();
   boot();
 }
