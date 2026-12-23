@@ -3381,7 +3381,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
       faqs: model.faqs
     });    if (first) { window.__engine.state.classId = first; window.__engine.setClassDay(!!(model.classes[0].live && model.classes[0].live.day)); }
     window.__engine.renderAll();
-    window.__engine.showView(guest ? "enroll" : "home");
+    window.__engine.showView("home");
 
     renderNotifications();
     renderBooksCard();
@@ -4475,7 +4475,6 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
     DATA = buildModel(model);
     DATA.studentName = "게스트";
     applyStudentScreen(DATA);
-    window.__engine.showView("enroll");
     if (MODE === "preview" || !sb) return Promise.resolve();
     return p_all([
       sb.from("catalog_items").select("*").eq("is_public", true).order("sort_order"),
@@ -4486,7 +4485,6 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
       DATA = buildModel(model);
       DATA.studentName = "게스트";
       applyStudentScreen(DATA);
-      window.__engine.showView("enroll");
     }).catch(function (e) { console.warn("guest load", e); });
   }
 
