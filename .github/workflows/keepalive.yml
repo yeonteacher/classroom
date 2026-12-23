@@ -1,0 +1,20 @@
+# Supabase 무료 플랜은 7일 동안 요청이 없으면 일시정지된다. 주 2회 가볍게 불러 깨워 둔다.
+name: supabase-keepalive
+on:
+  schedule:
+    - cron: "17 21 * * 0,3"   # 한국 시간 월·목 오전 6:17
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Ping Supabase
+        run: |
+          URL=$(grep -o 'SUPABASE_URL: "[^"]*"' index.html | cut -d'"' -f2)
+          KEY=$(grep -o 'SUPABASE_ANON_KEY: "[^"]*"' index.html | cut -d'"' -f2)
+          CODE=$(curl -sS -m 30 -o /dev/null -w '%{http_code}' "$URL/rest/v1/catalog_items?select=id&limit=1" -H "apikey: $KEY")
+          echo "status $CODE"
+          test "$CODE" = "200"

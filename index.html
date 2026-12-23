@@ -4416,6 +4416,8 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
         if (res.cleanup && sb) sb.storage.from(DM_BUCKET).remove([res.cleanup]);
         return;
       }
+      // 선생님 기기로 알림(실패해도 메시지 전송에는 영향 없음)
+      try { if (sb && !isAdmin) sb.functions.invoke("dm-notify", { body: {} }).catch(function () {}); } catch (e) {}
       loadDM(true).then(function () {
         if (pick && pick.url) { try { URL.revokeObjectURL(pick.url); } catch (e2) {} }
       });
@@ -4712,7 +4714,7 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
         '<td>' + esc(className(e.class_id)) + '</td><td class="nowrap"><button class="tbtn red" data-act="delenroll" data-id="' + e.id + '">취소</button></td></tr>';
     }).join("");
 
-    return '<div class="ad-head"><div><h1>학생 · 수강권 관리</h1><p>구글 이메일을 등록해 두면 그 이메일로 로그인한 학생에게 클래스가 열립니다. 수강하지 않는 사람에게도 교재 열람권만 따로 줄 수 있어요.</p></div></div>' +
+    return '<div class="ad-head"><div><h1>학생 · 수강권 관리</h1><p>구글 이메일을 등록해 두면 그 이메일로 로그인한 학생에게 클래스가 열립니다. 수강하지 않는 사람에게도 교재 열람권만 따로 줄 수 있어요.</p></div><button class="btn btn-ghost btn-sm" type="button" data-act="backup">데이터 백업 받기</button></div>' +
       kpis() +
       '<div class="ad-sec"><div class="ad-sec-head"><h2>수강권 · 교재 열람권 추가</h2><span class="sm-hint">이메일 단위로 등록</span></div><div class="ad-sec-body">' +
       '<form id="adEnrollForm"><div class="form-row three">' +
@@ -5375,6 +5377,25 @@ window.__pushToast = function (msg) { try { window.__engine.toast(msg); } catch 
 
   function adClick(e) {
     var t = e.target.closest ? e.target.closest("[data-act]") : null;
+    if (t && t.dataset.act === "backup") {
+      if (MODE === "preview") { flash("미리보기 모드 — 백업되지 않아요."); return; }
+      var bt = ["profiles", "enrollments", "book_entitlements", "classes", "lessons", "materials", "quizzes", "quiz_attempts", "homeworks",
+        "homework_submissions", "attendance", "dm_messages", "inquiries", "faqs", "catalog_items", "quest_config", "quest_state"];
+      t.disabled = true; flash("백업 파일을 만드는 중…");
+      Promise.all(bt.map(function (n) { return sb.from(n).select("*").limit(20000); }).concat([sb.rpc("quest_fetch")])).then(function (rs) {
+        var out = { made_at: new Date().toISOString(), tables: {}, errors: {} };
+        bt.forEach(function (n, i) { if (rs[i].error) out.errors[n] = rs[i].error.message; else out.tables[n] = rs[i].data || []; });
+        var qf = rs[bt.length]; out.tables.quest_questions = (qf && qf.data && qf.data.q) || [];
+        var a2 = document.createElement("a");
+        a2.href = URL.createObjectURL(new Blob([JSON.stringify(out, null, 1)], { type: "application/json" }));
+        a2.download = "yeonti-backup-" + todayStr() + ".json";
+        document.body.appendChild(a2); a2.click(); a2.remove();
+        t.disabled = false;
+        var bad = Object.keys(out.errors);
+        flash(bad.length ? "백업했지만 읽지 못한 표가 있어요: " + bad.join(", ") : "백업 파일을 내려받았어요. (표 " + (bt.length + 1) + "개)");
+      }).catch(function (e) { t.disabled = false; flash("백업 실패: " + (e && e.message || e)); });
+      return;
+    }
     if (t && t.dataset.act === "questplay") { questGate = "admin"; openQuest(); return; }
     if (t && t.dataset.act === "questlock") {
       if (MODE === "preview" || !confirm("퀘스트를 다시 잠글까요? 수강생이 문제를 볼 수 없게 됩니다.")) return;
