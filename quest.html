@@ -795,9 +795,48 @@ body,button,input,.mono,*{font-family:Jua,Pretendard,-apple-system,"Apple SD Got
   <div class="confetti" id="confetti" aria-hidden="true"></div>
 </main>
 
-<script src="/quest-data.js?v=8"></script>
 <script>
+/* 문제는 이 파일에 없다. 서버(quest_fetch)가 수강생 + 오픈 뒤에만 내준다. */
 (function(){
+  var TOPICS = [
+    {n:1,stage:1,name:'근로자·법 체계·노동 3권'},{n:2,stage:1,name:'근로계약·기간제'},{n:3,stage:1,name:'임금·최저임금'},
+    {n:4,stage:2,name:'근로시간'},{n:5,stage:2,name:'휴게'},{n:6,stage:2,name:'연장·야간·휴일 가산'},{n:7,stage:2,name:'주휴'},{n:8,stage:2,name:'연차·휴가'},
+    {n:9,stage:3,name:'해고'},{n:10,stage:3,name:'퇴직금·통상임금·평균임금'},{n:11,stage:3,name:'종합(5인 미만·초단시간)'}];
+  var EMBED = false, SB = null;
+  try { EMBED = window.parent && window.parent !== window; if(EMBED && window.parent.__SB) SB = window.parent.__SB; } catch(e){}
+  function fail(msg){
+    var d = document.createElement('div');
+    d.style.cssText = 'position:fixed;inset:0;z-index:999;background:#FBF7EF;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:18px;padding:28px;text-align:center;font-size:1.1rem;line-height:1.6';
+    var p = document.createElement('p'); p.textContent = msg; p.style.margin = '0';
+    var b = document.createElement('button'); b.type = 'button'; b.textContent = '닫기'; b.className = 'btn';
+    b.style.cssText = 'padding:12px 28px;border-radius:14px;border:0;background:#17284D;color:#fff;font-size:1rem';
+    b.addEventListener('click', function(){ try { window.parent.postMessage({ type:'quest-close' }, location.origin); } catch(e){} });
+    d.appendChild(p); d.appendChild(b); document.body.appendChild(d);
+  }
+  var WHY = { login:'로그인한 뒤에 풀 수 있어요.', not_enrolled:'수강생만 풀 수 있어요.', not_open:'아직 열리지 않았어요. 첫 수업이 끝나면 열려요.' };
+  function start(q, scope, admin){
+    if(!q || !q.length){ fail('아직 풀 수 있는 문제가 없어요.'); return; }
+    window.QUEST = { Q:q, TOPICS:TOPICS, TOPIC_OF:{}, scope:scope || null, admin:!!admin };
+    window.QUEST_MAIN();
+  }
+  window.QUEST_BOOT = function(){
+    if(SB && SB.rpc){
+      SB.rpc('quest_fetch').then(function(r){
+        var d = r && r.data;
+        if(r && r.error){ fail('문제를 불러오지 못했어요. 잠시 뒤에 다시 열어 주세요.'); return; }
+        if(!d || !d.ok){ fail(WHY[d && d.why] || '문제를 불러오지 못했어요.'); return; }
+        start(d.q, d.topics, d.admin);
+      }).catch(function(){ fail('문제를 불러오지 못했어요. 인터넷 연결을 확인해 주세요.'); });
+      return;
+    }
+    /* 개발용 미리보기에서만: 로컬 문제 파일 */
+    var sc = document.createElement('script'); sc.src = '/quest-dev-data.js';
+    sc.onload = function(){ var D = window.QUEST_DEV; if(D) start(D.Q.map(function(x){ if(!x.topic) x.topic = D.TOPIC_OF[x.id]; return x; }), null, true); else fail('문제를 불러오지 못했어요.'); };
+    sc.onerror = function(){ fail('문제를 불러오지 못했어요.'); };
+    document.head.appendChild(sc);
+  };
+})();
+window.QUEST_MAIN = function(){
 'use strict';
 
 /* ============================================================
@@ -819,15 +858,14 @@ var DAILY_TOTAL = 5;   /* 오늘의 퀘스트: 모두 5문항 */
 var DAILY_WRONG = 2;   /* 그중 오답 노트에서 최대 2문항, 나머지는 고른 단계에서(안 푼 문제 먼저) */
 var XP_PER_LV = 300;   /* 레벨 하나에 필요한 XP — 하루 50~80 XP 기준 4~6일 */
 var TESTM = /(^|[?&])test=1(&|$)/.test(location.search || '') || /(^|[#&])test=1(&|$)/.test(location.hash || '');
-var REVIEW = false;   /* 검수용 기기(?quest=1 로 연 기기)는 모든 단계가 열린다 */
-try { REVIEW = localStorage.getItem('yt_quest_on') === '1'; } catch(e){}
+var REVIEW = !!window.QUEST.admin;   /* 관리자 미리 풀기: 전체 범위 */
 
 /* 소주제(범위 단위). 선생님이 관리자 화면에서 수업한 소주제를 고르면 그 안에서만 출제된다. */
 var TOPICS = window.QUEST.TOPICS;
 var TOPIC_OF = window.QUEST.TOPIC_OF;
 var SCOPE = [1];
 function allTopics(){ return TOPICS.map(function(t){ return t.n; }); }
-function inScope(q){ return SCOPE.indexOf(q.topic || TOPIC_OF[q.id] || 0) >= 0; }
+function inScope(q){ return !!q && SCOPE.indexOf(q.topic || TOPIC_OF[q.id] || 0) >= 0; }
 function scopeLabel(){
   var names = TOPICS.filter(function(t){ return SCOPE.indexOf(t.n) >= 0; }).map(function(t){ return t.name; });
   if(names.length === TOPICS.length) return 'UNIT 1 전체';
@@ -849,7 +887,7 @@ Q.forEach(function(q){ byId[q.id] = q; });
    서버 저장이 안 되는 상황에서도 기기 저장만으로 동작한다. */
 var MEM = {}, UID = '', EMAIL = '', SB = null, syncTimer = null, EMBED = false;
 try { EMBED = window.parent && window.parent !== window; if(EMBED && window.parent.__SB) SB = window.parent.__SB; } catch(e){ EMBED = false; }
-if(!EMBED && !TESTM){ try { location.replace('/'); } catch(e){} return; }   /* 강의실 안에서만 열린다 */
+
 function lsKey(){ return 'yt_quest_' + (UID || 'local'); }
 function memLoadLocal(){ try { MEM = JSON.parse(localStorage.getItem(lsKey()) || '{}') || {}; } catch(e){ MEM = {}; } }
 function memSaveLocal(){
@@ -866,7 +904,7 @@ function summary(){
 }
 function queueSync(){ if(!SB || !UID) return; clearTimeout(syncTimer); syncTimer = setTimeout(pushNow, 1200); }
 function pushNow(){
-  if(!SB || !UID) return;
+  if(!SB || !UID || REVIEW) return;   /* 관리자 미리 풀기는 서버에 기록하지 않는다 */
   clearTimeout(syncTimer); syncTimer = null;
   var sm = summary();
   try {
@@ -2149,13 +2187,11 @@ function scopeFromCache(){
 }
 function loadScope(){
   scopeFromCache();
-  if(TESTM || REVIEW || !SB) return Promise.resolve();
-  return SB.from('quest_config').select('topics').eq('id', 1).maybeSingle().then(function(r){
-    if(r && r.data && r.data.topics && r.data.topics.length){
-      setScope(r.data.topics);
-      try { localStorage.setItem('yt_quest_scope', JSON.stringify(SCOPE)); } catch(e){}
-    } else if(r && r.error){ console.warn('quest scope', r.error.message); }
-  }).catch(function(e){ console.warn('quest scope', e); });
+  if(!(TESTM || REVIEW) && window.QUEST.scope && window.QUEST.scope.length){
+    setScope(window.QUEST.scope);
+    try { localStorage.setItem('yt_quest_scope', JSON.stringify(SCOPE)); } catch(e){}
+  }
+  return Promise.resolve();
 }
 
 var elClose = document.getElementById('btn-close');
@@ -2191,6 +2227,11 @@ if(SB){
   boot();
 }
 
+};
+(function(){
+  var emb = false; try { emb = window.parent && window.parent !== window; } catch(e){}
+  if(!emb){ try { location.replace('/'); } catch(e){} return; }   /* 강의실 안에서만 열린다 */
+  window.QUEST_BOOT();
 })();
 </script>
 </body>
